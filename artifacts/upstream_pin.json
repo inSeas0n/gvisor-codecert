@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0.0",
+  "upstream_repo": "https://github.com/google/gvisor",
+  "upstream_tag": "release-20261229.0",
+  "upstream_commit": "9706abe38b17d640131a79884dd6324014042106",
+  "license": "Apache-2.0",
+  "normalization": "lf_canonical_sha256",
+  "verified_historical_fix_commits": {
+    "CVE-2026-95702": "e4efb89c787ef15b09e68d561f1303380e1d5a77",
+    "CVE-2026-96812": "573a9e73cf844f9196cbdf776d6a98836b5c0f5c"
+  },
+  "core_files_sha256": {
+    "pkg/bpf/bpf.go": "5c19faf64a83197fecc70579ada56f7bdecc5898b74eb4c95a0a035546b97a50",
+    "pkg/bpf/interpreter.go": "41e86091d5b1bdcd72f8b223f102aae61572682dd4128b64a257179bb86e953d",
+    "pkg/bpf/decoder.go": "cebd6a162b555a9c22b7b53f217f053a19416ecce00b6263f5ebaa9cb11e10b1",
+    "pkg/bpf/optimizer.go": "bdb8bd442447ea178d7ff9fff106537e04300e52382208277acb8d3478445e37",
+    "pkg/bpf/program_builder.go": "f2f0617a91529b5418215c21eb9c96f6b9e72cfd64a6181a85eb7f3beb08a72b",
+    "pkg/bpf/input_bytes.go": "7efe3cc8df95c137b9e1d8e9155386558b91c0652f4b62eb8ef052de61b2f66e",
+    "pkg/seccomp/seccomp.go": "15e2315152460fadb20d0ecc6b9986bf822f93f95a2a67c2414192d26c40d361",
+    "pkg/seccomp/seccomp_rules.go": "c0c737fe3f32dc19c97b36b94ece49f4b2c78e8c93a010fc4a2a31989a6e0989",
+    "pkg/seccomp/seccomp_optimizer.go": "004dfa13682c0d249e519182535d77440deff807dab87c21432f12d68ef9f472",
+    "pkg/seccomp/seccomp_amd64.go": "1f3fb086adb862d2db10ec5c9df72d988de35cefdf00e65473414c0fe33b1a8b",
+    "pkg/seccomp/seccomp_arm64.go": "acc0b98ba0cba5490403113de80fa038c3e9742c5bda9ced7f452b2f9e89f0fa",
+    "pkg/sentry/vfs/dentry.go": "b91ca107f7fdb01040bd138694ff9c0f04110a3691e38a46f85d0134d922e6da",
+    "pkg/sentry/vfs/mount.go": "bba725c1c17031005fc6f5a440e74da872f6d4c6446b2847d28385159090e2f9",
+    "pkg/sentry/fsimpl/gofer/filesystem.go": "fa64e6952c400e339dcd9b9d155f8fcc9fb8fc64212b3a3d5105c9d86bb4c13b",
+    "pkg/sentry/fsimpl/overlay/overlay.go": "b95921089c02f974953be72b3114f118d29e2d37d4be43bc9835e75b2cbb28b8"
+  }
+}

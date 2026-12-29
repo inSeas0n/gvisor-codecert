@@ -1,0 +1,42 @@
+--- a/pkg/bpf/interpreter.go
++++ b/pkg/bpf/interpreter.go
+@@ -186,11 +186,7 @@
+ 				if i.OpCode&srcAluJmpMask != 0 {
+ 					return Program{}, Error{InvalidOpcode, pc}
+ 				}
+-				// Do the comparison in 64 bits to avoid the possibility of
+-				// overflow from a very large i.K.
+-				if uint64(pc)+uint64(i.K)+1 >= uint64(len(insns)) {
+-					return Program{}, Error{InvalidJumpTarget, pc}
+-				}
++				// MUTANT B4: omitted Ja jump-target bounds verification.
+ 			case Jeq, Jgt, Jge, Jset:
+ 				// jt and jf are uint16s, so there's no threat of overflow.
+ 				if pc+int(i.JumpIfTrue)+1 >= len(insns) {
+--- a/pkg/bpf/program_builder.go
++++ b/pkg/bpf/program_builder.go
+@@ -164,12 +164,9 @@
+ 
+ func (b *ProgramBuilder) resolveLabels() error {
+ 	for key, v := range b.labels {
+-		if _, ok := b.unusableLabels[key]; ok {
+-			return fmt.Errorf("backwards reference detected for label: %q", key)
+-		}
+-
++		// MUTANT B4: omitted backward-reference & target-order checks.
+ 		if v.target == -1 {
+-			return fmt.Errorf("label target not set: %v", key)
++			v.target = 0
+ 		}
+ 		if v.target >= len(b.instructions) {
+ 			return fmt.Errorf("target is beyond end of ProgramBuilder")
+@@ -177,9 +174,6 @@
+ 		for _, s := range v.sources {
+ 			// Finds jump instruction that references the label.
+ 			inst := b.instructions[s.line]
+-			if s.line >= v.target {
+-				return fmt.Errorf("cannot jump backwards")
+-			}
+ 			// Calculates the jump offset from current line.
+ 			offset := v.target - s.line - 1
+ 			// Sets offset into jump instruction.

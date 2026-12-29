@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0.0",
+  "ok": true,
+  "status": "CLEAR_PUBLIC_PATCHED_UPSTREAM",
+  "upstream_repo": "https://github.com/google/gvisor",
+  "upstream_tag": "release-20261229.0",
+  "upstream_commit": "9706abe38b17d640131a79884dd6324014042106",
+  "upstream_checkout_present": true,
+  "pin_digests_ok": true,
+  "auto_embargo_latched": false,
+  "unpatched_defects_found": 0,
+  "checks_passed": 8,
+  "checks_total": 8,
+  "ghsa_patched_verified": true,
+  "probes": {
+    "B1_split64_high_word_guarded": true,
+    "B2_nr_load_after_arch_check": true,
+    "B3_bad_arch_fails_closed": true,
+    "B4_bpf_jump_bounds_and_forward_labels": true,
+    "B5_bpf_scratch_register_bounds": true,
+    "B6_cve_2026_95702_mount_refcount_patched": true,
+    "B7_cve_2026_96812_gofer_chardev_emulated_only": true,
+    "B8_seccomp_ruleset_first_match_order": true
+  },
+  "per_file": {
+    "pkg/bpf/bpf.go": {
+      "present": true,
+      "sha256": "5c19faf64a83197fecc70579ada56f7bdecc5898b74eb4c95a0a035546b97a50",
+      "sha256_match": true
+    },
+    "pkg/bpf/interpreter.go": {
+      "present": true,
+      "sha256": "41e86091d5b1bdcd72f8b223f102aae61572682dd4128b64a257179bb86e953d",
+      "sha256_match": true
+    },
+    "pkg/bpf/decoder.go": {
+      "present": true,
+      "sha256": "cebd6a162b555a9c22b7b53f217f053a19416ecce00b6263f5ebaa9cb11e10b1",
+      "sha256_match": true
+    },
+    "pkg/bpf/optimizer.go": {
+      "present": true,
+      "sha256": "bdb8bd442447ea178d7ff9fff106537e04300e52382208277acb8d3478445e37",
+      "sha256_match": true
+    },
+    "pkg/bpf/program_builder.go": {
+      "present": true,
+      "sha256": "f2f0617a91529b5418215c21eb9c96f6b9e72cfd64a6181a85eb7f3beb08a72b",
+      "sha256_match": true
+    },
+    "pkg/bpf/input_bytes.go": {
+      "present": true,
+      "sha256": "7efe3cc8df95c137b9e1d8e9155386558b91c0652f4b62eb8ef052de61b2f66e",
+      "sha256_match": true
+    },
+    "pkg/seccomp/seccomp.go": {
+      "present": true,
+      "sha256": "15e2315152460fadb20d0ecc6b9986bf822f93f95a2a67c2414192d26c40d361",
+      "sha256_match": true
+    },
+    "pkg/seccomp/seccomp_rules.go": {
+      "present": true,
+      "sha256": "c0c737fe3f32dc19c97b36b94ece49f4b2c78e8c93a010fc4a2a31989a6e0989",
+      "sha256_match": true
+    },
+    "pkg/seccomp/seccomp_optimizer.go": {
+      "present": true,
+      "sha256": "004dfa13682c0d249e519182535d77440deff807dab87c21432f12d68ef9f472",
+      "sha256_match": true
+    },
+    "pkg/seccomp/seccomp_amd64.go": {
+      "present": true,
+      "sha256": "1f3fb086adb862d2db10ec5c9df72d988de35cefdf00e65473414c0fe33b1a8b",
+      "sha256_match": true
+    },
+    "pkg/seccomp/seccomp_arm64.go": {
+      "present": true,
+      "sha256": "acc0b98ba0cba5490403113de80fa038c3e9742c5bda9ced7f452b2f9e89f0fa",
+      "sha256_match": true
+    },
+    "pkg/sentry/vfs/dentry.go": {
+      "present": true,
+      "sha256": "b91ca107f7fdb01040bd138694ff9c0f04110a3691e38a46f85d0134d922e6da",
+      "sha256_match": true
+    },
+    "pkg/sentry/vfs/mount.go": {
+      "present": true,
+      "sha256": "bba725c1c17031005fc6f5a440e74da872f6d4c6446b2847d28385159090e2f9",
+      "sha256_match": true
+    },
+    "pkg/sentry/fsimpl/gofer/filesystem.go": {
+      "present": true,
+      "sha256": "fa64e6952c400e339dcd9b9d155f8fcc9fb8fc64212b3a3d5105c9d86bb4c13b",
+      "sha256_match": true
+    },
+    "pkg/sentry/fsimpl/overlay/overlay.go": {
+      "present": true,
+      "sha256": "b95921089c02f974953be72b3114f118d29e2d37d4be43bc9835e75b2cbb28b8",
+      "sha256_match": true
+    }
+  }
+}

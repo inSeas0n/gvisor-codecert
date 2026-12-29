@@ -1,0 +1,26 @@
+--- a/pkg/sentry/fsimpl/gofer/filesystem.go
++++ b/pkg/sentry/fsimpl/gofer/filesystem.go
+@@ -1256,22 +1256,7 @@
+ 			})
+ 			return nil, linuxerr.EPERM
+ 		}
+-	case linux.S_IFCHR:
+-		emulate := false
+-		switch d.inode.fs.opts.charDevicePolicy {
+-		case charDevEmulatedOnly:
+-			if !rp.VirtualFilesystem().IsDeviceRegistered(vfs.CharDevice, d.inode.rdevMajor, d.inode.rdevMinor) {
+-				logUnimplementedCharDevOpenOnce.Do(func() {
+-					log.Warningf("Opening character device %d:%d (%q), which the sentry does not implement; the open will fail with ENXIO. If you want to allow this device to be opened on the host instead, set flag --character-device-policy=prefer-emulated", d.inode.rdevMajor, d.inode.rdevMinor, d.loadName())
+-				})
+-			}
+-			emulate = true
+-		case charDevPreferEmulated:
+-			emulate = rp.VirtualFilesystem().IsDeviceRegistered(vfs.CharDevice, d.inode.rdevMajor, d.inode.rdevMinor)
+-		}
+-		if emulate {
+-			return rp.VirtualFilesystem().OpenDeviceSpecialFile(ctx, mnt, &d.vfsd, vfs.CharDevice, d.inode.rdevMajor, d.inode.rdevMinor, opts)
+-		}
++	// REVERTED CVE-2026-96812: removed S_IFCHR sentry dispatch; falls through to openSpecialFile host passthrough.
+ 	case linux.S_IFBLK:
+ 		// This should be unreachable: block devices are rejected at walk time
+ 		// by both the gofer (fsgofer checkSupportedFileType) and directfs

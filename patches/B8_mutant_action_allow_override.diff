@@ -1,0 +1,17 @@
+--- a/pkg/seccomp/seccomp.go
++++ b/pkg/seccomp/seccomp.go
+@@ -657,11 +657,11 @@
+ 				// If the last action for this syscall is the same, union the rules.
+ 				existing[len(existing)-1].rule = Or{existing[len(existing)-1].rule, rule}
+ 			} else {
+-				// Otherwise, add it as a new ruleset.
+-				existing = append(existing, syscallRuleAction{
++				// MUTANT B8: prepend later ruleset (last-write-wins allows trailing Allow to override Kill).
++				existing = append([]syscallRuleAction{{
+ 					rule:   rule,
+ 					action: action,
+-				})
++				}}, existing...)
+ 			}
+ 			allSyscallRuleActions[sysno] = existing
+ 		}

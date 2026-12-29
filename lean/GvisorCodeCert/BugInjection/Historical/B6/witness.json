@@ -1,0 +1,15 @@
+{
+  "bug_id": "B6",
+  "advisory_id": "CVE-2026-95702",
+  "category": "historical_cve",
+  "description": "Reverts commit e4efb89c787e (CVE-2026-95702): restores premature mountpoint dentry DecRef on partial umount.",
+  "target_files": [
+    "pkg/sentry/vfs/mount.go",
+    "pkg/sentry/vfs/dentry.go"
+  ],
+  "patch": "patches/B6_cve_2026_95702_vfs_mount_refcount.diff",
+  "patch_sha256": "a3d1bb05bd07bfadf1994367905db6e98148818ed6497944fa6deac4a124f3b6",
+  "witness_token": "WITNESS_GVISOR_STALE_EPOCH_UAF",
+  "go_test_regex": "^TestWitnessB6_CVE2026_95702_StaleEpochUAF$",
+  "lean_disproof_theorem": "GvisorCodeCert.BugInjection.Historical.B6.b6_reverted_violates_spec"
+}

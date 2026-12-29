@@ -1,0 +1,15 @@
+{
+  "bug_id": "B4",
+  "advisory_id": "MUTANT-B4-BPF-BACKEDGE-CYCLE",
+  "category": "mutant",
+  "description": "Disables Ja jump-target bounds check in bpf.Compile and backward-label guard in ProgramBuilder.",
+  "target_files": [
+    "pkg/bpf/interpreter.go",
+    "pkg/bpf/program_builder.go"
+  ],
+  "patch": "patches/B4_mutant_bpf_backedge_cycle.diff",
+  "patch_sha256": "d4116bf5081185ce1b9b8299b7a346f74f84de020b3b0e248c4611c81f63aa51",
+  "witness_token": "WITNESS_GVISOR_BPF_CYCLE",
+  "go_test_regex": "^TestWitnessB4_BpfBackEdgeCycle$",
+  "lean_disproof_theorem": "GvisorCodeCert.BugInjection.Mutants.B4.b4_mutated_violates_spec"
+}

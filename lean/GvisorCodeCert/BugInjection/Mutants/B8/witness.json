@@ -1,0 +1,14 @@
+{
+  "bug_id": "B8",
+  "advisory_id": "MUTANT-B8-ALLOW-OVERRIDES-KILL",
+  "category": "mutant",
+  "description": "Inverts RuleSet priority in orderRuleSets from first-match (deny-before-allow) to last-write-wins.",
+  "target_files": [
+    "pkg/seccomp/seccomp.go"
+  ],
+  "patch": "patches/B8_mutant_action_allow_override.diff",
+  "patch_sha256": "ac3321869b392e700179d9fdc954f5f9fcf43a85b142171964e6ff41e80d4391",
+  "witness_token": "WITNESS_GVISOR_ALLOW_OVERRIDE",
+  "go_test_regex": "^TestWitnessB8_ActionLatticeAllowOverride$",
+  "lean_disproof_theorem": "GvisorCodeCert.BugInjection.Mutants.B8.b8_mutated_violates_spec"
+}

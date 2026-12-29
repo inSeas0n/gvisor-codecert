@@ -1,0 +1,74 @@
+name: GvisorCodeCert Verification CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      ELAN_NO_UPDATE: "1"
+      CUDA_VISIBLE_DEVICES: "-1"
+      CONNECTOME_DISABLE_LEDGER: "1"
+      HIPPO_TELEMETRY: "0"
+      PYTHONUTF8: "1"
+    steps:
+      - name: Checkout GvisorCodeCert
+        uses: actions/checkout@v4
+
+      - name: Verify SHA256SUMS.txt
+        run: sha256sum -c SHA256SUMS.txt
+
+      - name: Install Lean 4.37.0 via elan
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.37.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Setup Go 1.27.4
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.4"
+          cache: false
+
+      - name: Setup uv (Python 3.12)
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: Shallow-clone read-only google/gvisor release-20261229.0
+        run: |
+          git clone --depth 1 --branch release-20261229.0 https://github.com/google/gvisor.git third_party/gvisor
+          git -C third_party/gvisor rev-parse HEAD
+
+      - name: Build Pure-Init Lean 4.37.0 Proof Tower & Check Golden Vectors
+        run: |
+          cd lean
+          lake build
+          lake env lean -D warningAsError=true -D warn.sorry=true --run EmitGoldenVectors.lean --stdout | diff -u ../artifacts/golden_vectors.json -
+          for f in neg/neg_*.lean; do
+            ! lake env lean -D warningAsError=true -D warn.sorry=true "$f"
+          done
+
+      - name: Run Live Go -race Parity (160/160) & Vet
+        run: |
+          GOWORK=off GOPROXY=off go test -race -v -count=1 ./go/...
+          GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go vet ./go/...
+
+      - name: Run Isolated TempDir 8/8 CVE/Mutant Reintroduction & Trust Audits
+        run: |
+          python3 -m scripts.run_cve_reintro . --spec artifacts/cve_reintro_spec.json --pretty
+          python3 -m scripts.trust_audit self-test --pretty
+          python3 -m scripts.trust_audit boundary . --pretty
+          python3 -m scripts.audit_live_gvisor . --pretty
+
+      - name: Run Pytest (incl. Z3 Pre-Lock & Diffo Mutant) and Ruff
+        run: |
+          uv run --no-project --with pytest --with pyyaml --with z3-solver pytest tests/ -v -p no:cacheprovider
+          uv run --no-project --with ruff ruff check --no-cache scripts/ tests/

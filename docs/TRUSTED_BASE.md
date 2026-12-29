@@ -1,0 +1,57 @@
+# Trusted Computing Base & Modeling Boundaries (`GvisorCodeCert v1.0.0`)
+
+## 1. Anti-Goodhart Dual-TCB Accounting
+
+`GvisorCodeCert` enforces the **`<= 5.0%`** human-audited Tier-1 security specification budget strictly over **project-owned lines of code** (`5,681` stripped LOC), excluding the vendored `ConstellationCoreSingle.lean` canon (`v2.10.0`, `12,749` stripped / `15,931` raw LOC) so a large vendored library can never dilute or mask Tier-1 specification bloat (enforced by `anti_goodhart_vendor_excluded` in `scripts/trust_audit.py self-test`).
+
+`Spec/SecuritySpec.lean` has **zero imports**, so its normative predicate surface and its **transitive Tier-1 import closure** are identical (`81` stripped LOC = **`1.4258%`** of project-owned LOC).
+
+### 4-Strata Project-Owned & 5-Strata Full-Repo Breakdown
+
+| Stratum | Files / Scope | Stripped LOC | Owned % | Full-Repo % |
+| :--- | :--- | :---: | :---: | :---: |
+| **1. Tier-1 Security Spec** | `lean/GvisorCodeCert/Spec/SecuritySpec.lean` | `81` | **`1.4258%`** | `0.4395%` |
+| **2. Tier-2 Behavioral Models** | `Spec/{BpfModel,SeccompModel,SystrapVfsModel}.lean` | `332` | `5.8440%` | `1.8014%` |
+| **3. Disjoint Lean Proofs** | `Proofs/`, `BugInjection/`, `Challenge`, `VerifyAxioms`, `EmitGoldenVectors`, `GvisorCodeCert` | `1,691` | `29.7659%` | `9.1753%` |
+| **4. Safe Host Harness** | Go `go/` (`1,004` LOC, `0 unsafe`/`C`) + Python (`2,573` LOC, `0 eval`/`exec`/`ctypes`) | `3,577` | `62.9643%` | `19.4086%` |
+| **Project-Owned Total** | **4-Strata Anti-Goodhart Denominator (`53` project files)** | **`5,681`** | **`100.00%`** | `30.8247%` |
+| **5. Vendored Canon** | `lean/Vendor/ConstellationCoreSingle.lean` (`v2.10.0`, SHA `b9877e00...d3c14`) | `12,749` | *(excluded)* | `69.1753%` |
+| **Full-Repo Total** | **5-Strata Sum (`54` scanned source files)** | **`18,430`** | — | **`100.00%`** |
+
+### Per-File Tier-1 & Tier-2 Model Breakdown
+
+| File | Stratum | Stripped LOC | Raw Lines |
+| :--- | :--- | :---: | :---: |
+| `lean/GvisorCodeCert/Spec/SecuritySpec.lean` | Tier-1 Security Spec | `81` | `116` |
+| `lean/GvisorCodeCert/Spec/BpfModel.lean` | Tier-2 Model (`pkg/bpf`) | `163` | `216` |
+| `lean/GvisorCodeCert/Spec/SeccompModel.lean` | Tier-2 Model (`pkg/seccomp`) | `78` | `119` |
+| `lean/GvisorCodeCert/Spec/SystrapVfsModel.lean` | Tier-2 Model (`pkg/sentry/vfs`, `gofer`) | `91` | `127` |
+
+## 2. Exact Zero-Residual `rc trust-audit boundary` Reconciliation
+
+`rc trust-audit boundary . --exclude-dir third_party --exclude-dir neg` scans Lean (`39` files) and Python (`9` files, excluding triple-quoted docstrings/string-literal continuation lines and `.go` files), reporting:
+
+- `rc` Lean `machine_verified_loc` = **`14,853`** (`81 + 332 + 1,691 + 12,749 = 14,853`, **`0` Lean LOC delta**).
+- `rc` Python `safe_host_loc` = **`2,493`** (`+ 80` Python docstring & multi-line string-literal lines = `2,573` Python LOC in `scripts/trust_audit.py`).
+- `go/` safe-host Go LOC = **`1,004`** (`0` `"unsafe"`, `0` `"C"`, `0` `//go:linkname`).
+- **Exact Zero-Residual Identity:** `17,346 (rc total) + 80 (Python docstrings/multiline strings) + 1,004 (Go safe-host) == 18,430` (`0` unaccounted LOC).
+- `rc` verdict: **`PASS_BOUNDARY_WITHIN_BUDGET`**, `beta_audit = 0.0000%`, `sorry_count = 0`, `critical_lean_hole_count = 0`.
+
+## 3. Palomar Multi-Kernel, Kernel #6 (`#trusted_closure`), & Kernel #7 (`QED_LEAF`)
+
+- **Axiom Ceiling:** All `70` public project theorems (`49 [] + 21 [propext]`) and all `46` Palomar-pinned headlines in `lean/Challenge.lean` and `comparator.json` use strictly `<= {propext}` (`0 Classical.choice`, `0 Quot.sound`, `0 sorryAx`, `0 native_decide`).
+- **Kernel #6 (`#trusted_closure`):** Every definition referenced in any theorem statement lives strictly in `Spec/*.lean` (`Proofs/*.lean` contains theorems only; `BugInjection/` definitions stay strictly inside `BugInjection/`), yielding `0` smuggled definitions.
+- **Kernel #7 (`QED_LEAF`):** Passive `.olean` inspection across all `38` compiled Lean modules (`582` constants) verifies `0` `partial`/`unsafe`/`@[implemented_by]`/`@[extern]`/`initialize` trust violations (`PASS_KERNEL7_QED_LEAF`).
+
+## 4. Modeling Boundaries & Explicit Assumptions
+
+1. **Direct Compiled Execution of Upstream `pkg/bpf` & `pkg/seccomp` (`120/160` vectors, `B1`–`B5`, `B8`):**
+   - `google/gvisor` `release-20261229.0` is a Bazel-authored source tree whose unrelated Linux kernel packages (`pkg/hostarch`, `pkg/sync`, `pkg/abi/linux` non-BPF files) rely on Bazel-generated templates (`AddrRange`, `runtime_spinning_amd64.tmpl.s`, `+marshal`).
+   - To compile and execute the **100% verbatim, unmodified upstream** `pkg/bpf/{bpf,interpreter,decoder,optimizer,program_builder,input_bytes}.go` and `pkg/seccomp/{seccomp,seccomp_rules,seccomp_optimizer,seccomp_amd64,seccomp_arm64}.go` files natively offline without modifying `third_party/gvisor`, `go/overlay.go` and `scripts/run_go_witness.py` generate a disposable Go `-overlay` JSON hiding unrelated kernel files in `pkg/abi/linux`, `pkg/log`, `pkg/timing`, and `pkg/seccomp/seccomp_unsafe.go` (replacing `SetFilter` with an offline error stub since `prctl`/`seccomp(2)` requires a live Linux host kernel) and providing pure-Go `encoding/binary` serialization for `SeccompData.MarshalUnsafe`/`SizeBytes` (`0` `unsafe`).
+   - `go/compat/xsys/unix/unix_compat.go` provides only the `SYS_MMAP`, `SYS_MPROTECT`, `PROT_EXEC`, and `Errno` constants required to compile `seccomp.DenyNewExecMappings` offline across Windows and Linux.
+2. **Live `go/parser` + `go/ast` Source-Level Execution for Linux-Only Sentry VFS & Gofer (`40/160` vectors, `B6` & `B7`):**
+   - Full compilation of `pkg/sentry/vfs` and `pkg/sentry/fsimpl/gofer` requires Bazel codegen (`+stateify`, `+checklocks`) and the full Linux host-kernel Sentry dependency graph.
+   - Instead of stubbing or hardcoding booleans, `go/live/gvisor_parity_test.go` parses the live upstream `third_party/gvisor/pkg/sentry/vfs/{mount,dentry}.go` (`umountTreeLocked` and `forgetDeadMountpoint`) and `third_party/gvisor/pkg/sentry/fsimpl/gofer/filesystem.go` (`(*dentry).open`) using Go's standard library `go/parser` + `go/ast` and evaluates the exact parsed refcount and `S_IFCHR`/`S_IFBLK` control-flow branches directly. Reverting commit `e4efb89c787e` (`B6`) or commit `573a9e73cf844f` (`B7`) inside a `TemporaryDirectory()` mutates the live Go AST and immediately triggers `WITNESS_GVISOR_STALE_EPOCH_UAF` / `WITNESS_GVISOR_CUSE_ESCAPE`.
+3. **Out-of-Scope Runtime & Hardware Assumptions:**
+   - The Lean cBPF model covers classic BPF `Ld`/`St`/`Jmp`/`Ret` instructions over 64-byte `seccomp_data` and 16 scratch slots (`M[0..15]`), and does not model Linux kernel eBPF JIT translation, x86/ARM speculative execution side channels, or live `prctl`/`seccomp(2)` kernel ABI installation.
+   - The Go compiler (`go 1.27.4`), Lean 4.37.0 kernel and Palomar independent checkers, and host OS memory safety are trusted components outside the formalized proof boundary.

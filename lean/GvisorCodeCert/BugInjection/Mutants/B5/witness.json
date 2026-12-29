@@ -1,0 +1,14 @@
+{
+  "bug_id": "B5",
+  "advisory_id": "MUTANT-B5-BPF-SCRATCH-OOB",
+  "category": "mutant",
+  "description": "Removes M[0..15] ScratchMemRegisters bounds check for Ld|Mem and St/Stx in bpf.Compile.",
+  "target_files": [
+    "pkg/bpf/interpreter.go"
+  ],
+  "patch": "patches/B5_mutant_bpf_scratch_oob.diff",
+  "patch_sha256": "ee3eb0b0e73ed8831a0277aeefc49b507aaf08efdc48de955a205ac67d92eac9",
+  "witness_token": "WITNESS_GVISOR_SCRATCH_OOB",
+  "go_test_regex": "^TestWitnessB5_BpfScratchOOB$",
+  "lean_disproof_theorem": "GvisorCodeCert.BugInjection.Mutants.B5.b5_mutated_violates_spec"
+}

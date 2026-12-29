@@ -1,0 +1,14 @@
+/third_party/
+/lean/.lake/
+/lean/lake-packages/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.ruff_cache/
+.venv/
+*.exe
+*.test
+*.out
+*.prof
+.DS_Store

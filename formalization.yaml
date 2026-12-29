@@ -1,0 +1,87 @@
+version: "v0.4"
+project:
+  name: "GvisorCodeCert"
+  title: "GvisorCodeCert: Pure-Init Lean 4.37.0 Real-Code Formal Verification of gVisor release-20261229.0"
+  version: "1.0.0"
+  repository: "https://github.com/inSeas0n/gvisor-codecert"
+  license: "MIT"
+  authors:
+    - name: "Jordan D. Endres"
+      orcid: "0009-0007-1081-324X"
+      website: "https://jordanendres.com"
+  description: >-
+    Machine-checked Pure-Init Lean 4.37.0 real-code formal verification of Google gVisor
+    release-20261229.0 (commit 9706abe38b17d640131a79884dd6324014042106) across its cBPF
+    interpreter and optimizer (pkg/bpf), Seccomp-BPF 64-bit argument compiler and fail-closed
+    AUDIT_ARCH/priority lattice (pkg/seccomp), and VFS/Gofer confinement boundary
+    (CVE-2026-95702 and CVE-2026-96812), paired with 160/160 live Go 1.27.4 -race parity
+    vectors, 8/8 isolated TempDir CVE/mutant reintroduction catches, vendored
+    ConstellationCore v2.10.0, and Palomar 5-kernel + Kernel #6/#7 verification.
+classification:
+  domain: "software-verification"
+  subdomains:
+    - "os-kernel-sandboxing"
+    - "seccomp-bpf-verification"
+    - "container-isolation"
+  proof_assistant: "Lean 4"
+  lean_version: "4.37.0"
+  mathlib_used: false
+  pure_init: true
+sources:
+  - title: "gVisor release-20261229.0 (Application Kernel for Containers)"
+    url: "https://github.com/google/gvisor/tree/release-20261229.0"
+    type: "software"
+  - title: "The Lean 4 Theorem Prover and Programming Language"
+    url: "https://doi.org/10.1007/978-3-030-79876-5_37"
+    type: "paper"
+related_formalizations:
+  - name: "ConstellationCore v2.10.0 (28-Pillar Pure-Init Canon)"
+    url: "https://github.com/inSeas0n/constellation-core"
+    relationship: "builds-on"
+  - name: "Palomar Multi-Kernel Formalization Convention (arXiv:2611.21749)"
+    url: "https://github.com/pmhayden/passive-quantum-memory"
+    relationship: "other"
+automation:
+  lake_dir: "lean"
+  challenge_file: "lean/Challenge.lean"
+  comparator_file: "comparator.json"
+  build_command: "cd lean && lake build"
+  verification_command: "cd lean && lake build && lake env lean -D warningAsError=true -D warn.sorry=true --run EmitGoldenVectors.lean --stdout | diff -u ../artifacts/golden_vectors.json -"
+  lean_pos_files: 39
+  lean_neg_files: 8
+  golden_vectors: 160
+status:
+  sorry_count: 0
+  axioms_allowed:
+    - "propext"
+  main_results:
+    - declaration: "GvisorCodeCert.Proofs.cbpf_well_formed_terminates"
+      file: "lean/GvisorCodeCert/Proofs/BpfSafety.lean"
+      description: "S1: Every well-formed cBPF program terminates deterministically within prog.length fuel steps with in-bounds M[0..15] scratch and forward-only jumps."
+    - declaration: "GvisorCodeCert.Proofs.cbpf_opt_same_target_sound"
+      file: "lean/GvisorCodeCert/Proofs/BpfSafety.lean"
+      description: "S2: optimizeSameTargetConditionalJumps preserves exact return action on all packets."
+    - declaration: "GvisorCodeCert.Proofs.splitLt64_exact"
+      file: "lean/GvisorCodeCert/Proofs/SeccompOpt.lean"
+      description: "S3: Split 32-bit unsigned (hi, lo) comparison matches exact 64-bit < arithmetic (closing the CVE-2019-9893 truncation class)."
+    - declaration: "GvisorCodeCert.Proofs.arch_then_nr_blocks_deny_syscall"
+      file: "lean/GvisorCodeCert/Proofs/SeccompOpt.lean"
+      description: "B2: Loading seccomp_data.nr after AUDIT_ARCH check guarantees denied syscalls are killed."
+    - declaration: "GvisorCodeCert.Proofs.seccomp_arch_fail_closed"
+      file: "lean/GvisorCodeCert/Proofs/ArchLattice.lean"
+      description: "S4 (B3): Unknown AUDIT_ARCH unconditionally fails closed to SECCOMP_RET_KILL_PROCESS."
+    - declaration: "GvisorCodeCert.Proofs.seccomp_deny_before_allow_priority"
+      file: "lean/GvisorCodeCert/Proofs/ArchLattice.lean"
+      description: "S5 (B8): Deny-before-allow RuleSet priority never lets trailing Allow rules override KillProcess."
+    - declaration: "GvisorCodeCert.Proofs.vfs_handle_gate_confined"
+      file: "lean/GvisorCodeCert/Proofs/SystrapVfs.lean"
+      description: "S6: VFS/Gofer handle admission enforces live epoch, non-block, non-CUSE host passthrough, and FD bounds."
+    - declaration: "GvisorCodeCert.Proofs.vfs_mount_all_reachable_no_double_free"
+      file: "lean/GvisorCodeCert/Proofs/SystrapVfs.lean"
+      description: "B6 (CVE-2026-95702): All reachable states of clean VFS mount refcounting (commit e4efb89c787e) have zero dentry/MemoryFile double-free."
+    - declaration: "GvisorCodeCert.Proofs.gofer_chardev_emulatedOnly_no_host_passthrough"
+      file: "lean/GvisorCodeCert/Proofs/SystrapVfs.lean"
+      description: "B7 (CVE-2026-96812): Under default charDevEmulatedOnly (commit 573a9e73cf844f), Gofer S_IFCHR (/dev/cuse) never passes through to the host."
+    - declaration: "GvisorCodeCert.Proofs.master_gvisor_sandbox_boundary_safe"
+      file: "lean/GvisorCodeCert/Proofs/Composition.lean"
+      description: "End-to-end universal composition conjoining all 6 Tier-1 security invariants, CVE-2026-95702/96812 confinement, and OSKernel capability attenuation."

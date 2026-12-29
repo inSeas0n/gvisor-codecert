@@ -1,0 +1,26 @@
+--- a/pkg/bpf/interpreter.go
++++ b/pkg/bpf/interpreter.go
+@@ -129,9 +129,7 @@
+ 				if mode != Imm && mode != Abs && mode != Ind && mode != Mem && mode != Len {
+ 					return Program{}, Error{InvalidOpcode, pc}
+ 				}
+-				if mode == Mem && i.K >= ScratchMemRegisters {
+-					return Program{}, Error{InvalidRegister, pc}
+-				}
++				// MUTANT B5: omitted Ld|Mem ScratchMemRegisters bounds check.
+ 			case H, B:
+ 				if mode != Abs && mode != Ind {
+ 					return Program{}, Error{InvalidOpcode, pc}
+--- a/pkg/bpf/interpreter.go
++++ b/pkg/bpf/interpreter.go
+@@ -160,9 +160,7 @@
+ 			if i.OpCode&storeUnusedBitsMask != 0 {
+ 				return Program{}, Error{InvalidOpcode, pc}
+ 			}
+-			if i.K >= ScratchMemRegisters {
+-				return Program{}, Error{InvalidRegister, pc}
+-			}
++			// MUTANT B5: omitted St/Stx ScratchMemRegisters bounds check.
+ 		case Alu:
+ 			switch i.OpCode & aluMask {
+ 			case Add, Sub, Mul, Or, And, Lsh, Rsh, Xor:

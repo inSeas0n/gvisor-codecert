@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0.0",
+  "source_repo": "https://github.com/inSeas0n/constellation-core",
+  "version": "2.10.0",
+  "source_commit": "22b9658",
+  "source_path": "dist/ConstellationCoreSingle.lean",
+  "vendored_path": "lean/Vendor/ConstellationCoreSingle.lean",
+  "sha256": "b9877e00382c81ca097945ea56baa6586d7295593c84e319533959b1c12d3c14",
+  "byte_size": 687819,
+  "lean_toolchain": "leanprover/lean4:v4.37.0",
+  "license": "MIT",
+  "excluded_from_tier1_tcb": true,
+  "pillars_consumed": [
+    "ByteSec",
+    "CertComb",
+    "Protocol",
+    "OSKernel",
+    "WireJson"
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "ok": true,
+  "total_vectors": 160,
+  "agreed_vectors": 160,
+  "agreement_rate": 1.0,
+  "pearson_r": 1.0,
+  "integer_gate_20agr_ge_17tot": true,
+  "concurrent_race_safe": true,
+  "per_suite": {
+    "B1": {
+      "agreed": 20,
+      "total": 20
+    },
+    "B2": {
+      "agreed": 20,
+      "total": 20
+    },
+    "B3": {
+      "agreed": 20,
+      "total": 20
+    },
+    "B4": {
+      "agreed": 20,
+      "total": 20
+    },
+    "B5": {
+      "agreed": 20,
+      "total": 20
+    },
+    "B6": {
+      "agreed": 20,
+      "total": 20
+    },
+    "B7": {
+      "agreed": 20,
+      "total": 20
+    },
+    "B8": {
+      "agreed": 20,
+      "total": 20
+    }
+  }
+}

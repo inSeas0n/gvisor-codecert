@@ -1,0 +1,38 @@
+--- a/pkg/sentry/vfs/mount.go
++++ b/pkg/sentry/vfs/mount.go
+@@ -1360,20 +1360,12 @@
+ 			}
+ 		}
+ 		if mnt.parent() != nil {
++			vfs.delayDecRef(mnt.getKey())
+ 			if vfs.shouldUmount(mnt, opts) {
+-				oldKey := vfs.disconnectLocked(mnt)
+-				vfs.delayDecRef(oldKey)
++				vfs.disconnectLocked(mnt)
+ 			} else {
+-				// Restore mnt in it's parent children list with a reference, but leave
+-				// it marked as unmounted. These partly unmounted mounts are cleaned up
+-				// in vfs.forgetDeadMountpoint and Mount.destroy. We keep the extra
+-				// reference on the mount but remove a reference on the mount parent so
+-				// that mount.Destroy is called when there are no other references on
+-				// the parent.
+ 				mnt.IncRef()
+-				parent := mnt.parent()
+-				parent.children[mnt] = struct{}{}
+-				vfs.delayDecRef(parent)
++				mnt.parent().children[mnt] = struct{}{}
+ 			}
+ 		}
+ 		vfs.setPropagation(mnt, linux.MS_PRIVATE)
+--- a/pkg/sentry/vfs/dentry.go
++++ b/pkg/sentry/vfs/dentry.go
+@@ -453,8 +453,7 @@
+ 		// so we don't need to release its reference again here, just the point.
+ 		if mnt.umounted {
+ 			vfs.mounts.seq.BeginWrite()
+-			key := vfs.disconnectLocked(mnt)
+-			vfs.delayDecRef(key.dentry)
++			vfs.disconnectLocked(mnt)
+ 			vfs.delayDecRef(mnt)
+ 			vfs.mounts.seq.EndWrite()
+ 		} else {

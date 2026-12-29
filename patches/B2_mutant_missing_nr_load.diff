@@ -1,0 +1,12 @@
+--- a/pkg/seccomp/seccomp.go
++++ b/pkg/seccomp/seccomp.go
+@@ -786,8 +786,7 @@
+ 	// totalFrag wraps the entire output of the `render` function.
+ 	totalFrag := program.Record()
+ 
+-	// Load syscall number into register A.
+-	program.Stmt(bpf.Ld|bpf.Abs|bpf.W, seccompDataOffsetNR)
++	// MUTANT B2: omitted seccomp_data.nr load leaves stale AUDIT_ARCH in register A.
+ 
+ 	// Keep track of which syscalls we've already looked for.
+ 	sysnosChecked := make(map[uintptr]struct{})

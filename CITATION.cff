@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use GvisorCodeCert in academic or security-engineering work, please cite it as below."
+type: software
+title: "GvisorCodeCert: Pure-Init Lean 4.37.0 Real-Code Formal Verification of gVisor release-20261229.0"
+version: "1.0.0"
+date-released: "2026-12-29"
+license: MIT
+repository-code: "https://github.com/inSeas0n/gvisor-codecert"
+url: "https://jordanendres.com"
+authors:
+  - family-names: "Endres"
+    given-names: "Jordan D."
+    email: "jdendres93@gmail.com"
+    orcid: "https://orcid.org/0009-0007-1081-324X"
+    website: "https://jordanendres.com"
+abstract: >-
+  Pure-Init Lean 4.37.0 real-code formal verification of Google gVisor release-20261229.0
+  (commit 9706abe38b17d640131a79884dd6324014042106, Apache-2.0) across its cBPF interpreter
+  and optimizer (pkg/bpf), Seccomp-BPF 64-bit split-word compiler and fail-closed
+  AUDIT_ARCH/priority lattice (pkg/seccomp), and VFS/Gofer confinement boundary
+  (CVE-2026-95702 and CVE-2026-96812), backed by 70 public project theorems (49 [] +
+  21 [propext], 0 Classical.choice, 0 Quot.sound), 46 Palomar 5-kernel axiom-pinned
+  headlines, 8/8 failing negative controls, 160/160 live Go 1.27.4 -race parity vectors
+  (Pearson r = 1.0), 8/8 isolated TempDir CVE/mutant reintroduction catches, vendored
+  ConstellationCore v2.10.0 (5 pillars), and 1.4258% project-owned Tier-1 Dual-TCB
+  (81 / 5,681 LOC, vendor excluded).
+keywords:
+  - formal-verification
+  - lean4
+  - gvisor
+  - seccomp-bpf
+  - cbpf
+  - os-sandboxing
+  - go
+  - palomar

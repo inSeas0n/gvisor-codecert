@@ -1,0 +1,268 @@
+{
+  "schema_version": "1.0.0",
+  "target_repo": "https://github.com/google/gvisor",
+  "target_version": "release-20261229.0",
+  "target_commit": "9706abe38b17d640131a79884dd6324014042106",
+  "copy_ignore": [
+    ".git",
+    ".lake",
+    ".venv",
+    "__pycache__",
+    ".pytest_cache",
+    ".ruff_cache",
+    "website",
+    "g3doc",
+    "images",
+    "examples",
+    "test",
+    "tools",
+    "debian",
+    "webhook",
+    "vdso"
+  ],
+  "timeout_sec": 600,
+  "cases": [
+    {
+      "case_id": "B1",
+      "advisory_id": "MUTANT-B1-SPLIT64-TRUNCATION",
+      "category": "mutant",
+      "patch": "patches/B1_mutant_split64_truncation.diff",
+      "patch_sha256": "f55421d66354a78f14651b1186bb8239130034922b19518e037460613fb152b8",
+      "patch_cwd": "third_party/gvisor",
+      "target_files": [
+        "pkg/seccomp/seccomp_rules.go"
+      ],
+      "test_regex": "^TestWitnessB1_Split64Truncation$",
+      "verifier_cmd": [
+        "python",
+        "-m",
+        "scripts.run_go_witness",
+        "--repo-root",
+        ".",
+        "--test-regex",
+        "^TestWitnessB1_Split64Truncation$",
+        "--timeout",
+        "600"
+      ],
+      "verifier_cwd": ".",
+      "expected_witness_token": "WITNESS_GVISOR_SPLIT64_BYPASS",
+      "expected_tokens": [
+        "WITNESS_GVISOR_SPLIT64_BYPASS"
+      ],
+      "lean_file": "lean/GvisorCodeCert/BugInjection/Mutants/B1/Disproof.lean",
+      "lean_disproof_theorem": "GvisorCodeCert.BugInjection.Mutants.B1.b1_mutated_violates_spec"
+    },
+    {
+      "case_id": "B2",
+      "advisory_id": "MUTANT-B2-MISSING-NR-LOAD",
+      "category": "mutant",
+      "patch": "patches/B2_mutant_missing_nr_load.diff",
+      "patch_sha256": "2b337d43857e8dfdeab4c0f4dab7ee9cb4b0bc54e61740f5ffd392dd3dffce83",
+      "patch_cwd": "third_party/gvisor",
+      "target_files": [
+        "pkg/seccomp/seccomp.go"
+      ],
+      "test_regex": "^TestWitnessB2_MissingNrLoad$",
+      "verifier_cmd": [
+        "python",
+        "-m",
+        "scripts.run_go_witness",
+        "--repo-root",
+        ".",
+        "--test-regex",
+        "^TestWitnessB2_MissingNrLoad$",
+        "--timeout",
+        "600"
+      ],
+      "verifier_cwd": ".",
+      "expected_witness_token": "WITNESS_GVISOR_STALE_NR_BYPASS",
+      "expected_tokens": [
+        "WITNESS_GVISOR_STALE_NR_BYPASS"
+      ],
+      "lean_file": "lean/GvisorCodeCert/BugInjection/Mutants/B2/Disproof.lean",
+      "lean_disproof_theorem": "GvisorCodeCert.BugInjection.Mutants.B2.b2_mutated_violates_spec"
+    },
+    {
+      "case_id": "B3",
+      "advisory_id": "MUTANT-B3-ARCH-FAILOPEN",
+      "category": "mutant",
+      "patch": "patches/B3_mutant_arch_failopen.diff",
+      "patch_sha256": "5fa0eb56d825075cad0fbe3f92d71e00cbcd36eefba99f75d6df2e2d18d9ea77",
+      "patch_cwd": "third_party/gvisor",
+      "target_files": [
+        "pkg/seccomp/seccomp.go"
+      ],
+      "test_regex": "^TestWitnessB3_ArchConfusionFailOpen$",
+      "verifier_cmd": [
+        "python",
+        "-m",
+        "scripts.run_go_witness",
+        "--repo-root",
+        ".",
+        "--test-regex",
+        "^TestWitnessB3_ArchConfusionFailOpen$",
+        "--timeout",
+        "600"
+      ],
+      "verifier_cwd": ".",
+      "expected_witness_token": "WITNESS_GVISOR_ARCH_FAILOPEN",
+      "expected_tokens": [
+        "WITNESS_GVISOR_ARCH_FAILOPEN"
+      ],
+      "lean_file": "lean/GvisorCodeCert/BugInjection/Mutants/B3/Disproof.lean",
+      "lean_disproof_theorem": "GvisorCodeCert.BugInjection.Mutants.B3.b3_mutated_violates_spec"
+    },
+    {
+      "case_id": "B4",
+      "advisory_id": "MUTANT-B4-BPF-BACKEDGE-CYCLE",
+      "category": "mutant",
+      "patch": "patches/B4_mutant_bpf_backedge_cycle.diff",
+      "patch_sha256": "d4116bf5081185ce1b9b8299b7a346f74f84de020b3b0e248c4611c81f63aa51",
+      "patch_cwd": "third_party/gvisor",
+      "target_files": [
+        "pkg/bpf/interpreter.go",
+        "pkg/bpf/program_builder.go"
+      ],
+      "test_regex": "^TestWitnessB4_BpfBackEdgeCycle$",
+      "verifier_cmd": [
+        "python",
+        "-m",
+        "scripts.run_go_witness",
+        "--repo-root",
+        ".",
+        "--test-regex",
+        "^TestWitnessB4_BpfBackEdgeCycle$",
+        "--timeout",
+        "600"
+      ],
+      "verifier_cwd": ".",
+      "expected_witness_token": "WITNESS_GVISOR_BPF_CYCLE",
+      "expected_tokens": [
+        "WITNESS_GVISOR_BPF_CYCLE"
+      ],
+      "lean_file": "lean/GvisorCodeCert/BugInjection/Mutants/B4/Disproof.lean",
+      "lean_disproof_theorem": "GvisorCodeCert.BugInjection.Mutants.B4.b4_mutated_violates_spec"
+    },
+    {
+      "case_id": "B5",
+      "advisory_id": "MUTANT-B5-BPF-SCRATCH-OOB",
+      "category": "mutant",
+      "patch": "patches/B5_mutant_bpf_scratch_oob.diff",
+      "patch_sha256": "ee3eb0b0e73ed8831a0277aeefc49b507aaf08efdc48de955a205ac67d92eac9",
+      "patch_cwd": "third_party/gvisor",
+      "target_files": [
+        "pkg/bpf/interpreter.go"
+      ],
+      "test_regex": "^TestWitnessB5_BpfScratchOOB$",
+      "verifier_cmd": [
+        "python",
+        "-m",
+        "scripts.run_go_witness",
+        "--repo-root",
+        ".",
+        "--test-regex",
+        "^TestWitnessB5_BpfScratchOOB$",
+        "--timeout",
+        "600"
+      ],
+      "verifier_cwd": ".",
+      "expected_witness_token": "WITNESS_GVISOR_SCRATCH_OOB",
+      "expected_tokens": [
+        "WITNESS_GVISOR_SCRATCH_OOB"
+      ],
+      "lean_file": "lean/GvisorCodeCert/BugInjection/Mutants/B5/Disproof.lean",
+      "lean_disproof_theorem": "GvisorCodeCert.BugInjection.Mutants.B5.b5_mutated_violates_spec"
+    },
+    {
+      "case_id": "B6",
+      "advisory_id": "CVE-2026-95702",
+      "category": "historical_cve",
+      "patch": "patches/B6_cve_2026_95702_vfs_mount_refcount.diff",
+      "patch_sha256": "a3d1bb05bd07bfadf1994367905db6e98148818ed6497944fa6deac4a124f3b6",
+      "patch_cwd": "third_party/gvisor",
+      "target_files": [
+        "pkg/sentry/vfs/mount.go",
+        "pkg/sentry/vfs/dentry.go"
+      ],
+      "test_regex": "^TestWitnessB6_CVE2026_95702_StaleEpochUAF$",
+      "verifier_cmd": [
+        "python",
+        "-m",
+        "scripts.run_go_witness",
+        "--repo-root",
+        ".",
+        "--test-regex",
+        "^TestWitnessB6_CVE2026_95702_StaleEpochUAF$",
+        "--timeout",
+        "600"
+      ],
+      "verifier_cwd": ".",
+      "expected_witness_token": "WITNESS_GVISOR_STALE_EPOCH_UAF",
+      "expected_tokens": [
+        "WITNESS_GVISOR_STALE_EPOCH_UAF"
+      ],
+      "lean_file": "lean/GvisorCodeCert/BugInjection/Historical/B6/Disproof.lean",
+      "lean_disproof_theorem": "GvisorCodeCert.BugInjection.Historical.B6.b6_reverted_violates_spec"
+    },
+    {
+      "case_id": "B7",
+      "advisory_id": "CVE-2026-96812",
+      "category": "historical_cve",
+      "patch": "patches/B7_cve_2026_96812_gofer_cuse_chardev.diff",
+      "patch_sha256": "c63fe300165e864dcc5740ed55ff0ab4d4c4dedeeb04909f1711ee4a1729e300",
+      "patch_cwd": "third_party/gvisor",
+      "target_files": [
+        "pkg/sentry/fsimpl/gofer/filesystem.go"
+      ],
+      "test_regex": "^TestWitnessB7_CVE2026_96812_CuseCharDevEscape$",
+      "verifier_cmd": [
+        "python",
+        "-m",
+        "scripts.run_go_witness",
+        "--repo-root",
+        ".",
+        "--test-regex",
+        "^TestWitnessB7_CVE2026_96812_CuseCharDevEscape$",
+        "--timeout",
+        "600"
+      ],
+      "verifier_cwd": ".",
+      "expected_witness_token": "WITNESS_GVISOR_CUSE_ESCAPE",
+      "expected_tokens": [
+        "WITNESS_GVISOR_CUSE_ESCAPE"
+      ],
+      "lean_file": "lean/GvisorCodeCert/BugInjection/Historical/B7/Disproof.lean",
+      "lean_disproof_theorem": "GvisorCodeCert.BugInjection.Historical.B7.b7_reverted_violates_spec"
+    },
+    {
+      "case_id": "B8",
+      "advisory_id": "MUTANT-B8-ALLOW-OVERRIDES-KILL",
+      "category": "mutant",
+      "patch": "patches/B8_mutant_action_allow_override.diff",
+      "patch_sha256": "ac3321869b392e700179d9fdc954f5f9fcf43a85b142171964e6ff41e80d4391",
+      "patch_cwd": "third_party/gvisor",
+      "target_files": [
+        "pkg/seccomp/seccomp.go"
+      ],
+      "test_regex": "^TestWitnessB8_ActionLatticeAllowOverride$",
+      "verifier_cmd": [
+        "python",
+        "-m",
+        "scripts.run_go_witness",
+        "--repo-root",
+        ".",
+        "--test-regex",
+        "^TestWitnessB8_ActionLatticeAllowOverride$",
+        "--timeout",
+        "600"
+      ],
+      "verifier_cwd": ".",
+      "expected_witness_token": "WITNESS_GVISOR_ALLOW_OVERRIDE",
+      "expected_tokens": [
+        "WITNESS_GVISOR_ALLOW_OVERRIDE"
+      ],
+      "lean_file": "lean/GvisorCodeCert/BugInjection/Mutants/B8/Disproof.lean",
+      "lean_disproof_theorem": "GvisorCodeCert.BugInjection.Mutants.B8.b8_mutated_violates_spec"
+    }
+  ]
+}

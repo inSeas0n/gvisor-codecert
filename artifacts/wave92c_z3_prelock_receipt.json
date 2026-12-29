@@ -1,0 +1,855 @@
+{
+  "ast_implies_count": 0,
+  "beck_chang_twin_witness_sat": true,
+  "cuda_visible_devices": "-1",
+  "determinism_verified": true,
+  "deterministic_sha256": "8c0fe9fea854d76144a27dc611832d44e95cd33720e3f3a40b76660dd5808a24",
+  "laws": [
+    {
+      "ablations": [
+        {
+          "dropped_guard": "g_pc_nonneg",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "N": "1",
+            "branch": "2",
+            "jf": "1",
+            "jt": "0",
+            "k": "0",
+            "pc": "-2"
+          }
+        },
+        {
+          "dropped_guard": "g_jt_nonneg",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "N": "2",
+            "branch": "1",
+            "jf": "0",
+            "jt": "-1",
+            "k": "0",
+            "pc": "0"
+          }
+        },
+        {
+          "dropped_guard": "g_jf_nonneg",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "N": "2",
+            "branch": "2",
+            "jf": "-1",
+            "jt": "0",
+            "k": "0",
+            "pc": "0"
+          }
+        },
+        {
+          "dropped_guard": "g_jt_in_bounds",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "N": "2",
+            "branch": "1",
+            "jf": "0",
+            "jt": "1",
+            "k": "0",
+            "pc": "0"
+          }
+        },
+        {
+          "dropped_guard": "g_jf_in_bounds",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "N": "2",
+            "branch": "2",
+            "jf": "1",
+            "jt": "0",
+            "k": "0",
+            "pc": "0"
+          }
+        },
+        {
+          "dropped_guard": "g_scratch_lo",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "N": "3",
+            "branch": "1",
+            "jf": "1",
+            "jt": "0",
+            "k": "-1",
+            "pc": "0"
+          }
+        },
+        {
+          "dropped_guard": "g_scratch_hi",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "N": "3",
+            "branch": "1",
+            "jf": "1",
+            "jt": "0",
+            "k": "16",
+            "pc": "0"
+          }
+        }
+      ],
+      "guard_count": 7,
+      "law_id": "L1_BPF_ForwardJump_Termination",
+      "proved_unsat": true,
+      "single_guard_drops_all_sat": true,
+      "track": "GvisorCodeCert",
+      "verdict": "PROVED_UNSAT"
+    },
+    {
+      "ablations": [
+        {
+          "dropped_guard": "g_a_hi_extract",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "a_hi": "0",
+            "a_lo": "0",
+            "arg": "18446744065119617024",
+            "c": "18446744065119617024",
+            "c_hi": "4294967294",
+            "c_lo": "0"
+          }
+        },
+        {
+          "dropped_guard": "g_a_lo_extract",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "a_hi": "909205952",
+            "a_lo": "2242904067",
+            "arg": "3905009829203148800",
+            "c": "3905009829736873986",
+            "c_hi": "909205952",
+            "c_lo": "568328194"
+          }
+        },
+        {
+          "dropped_guard": "g_c_hi_extract",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "a_hi": "1881296052",
+            "a_lo": "2412810334",
+            "arg": "8080105019846725726",
+            "c": "5774325335093159004",
+            "c_hi": "3494397093",
+            "c_lo": "1875125340"
+          }
+        },
+        {
+          "dropped_guard": "g_c_lo_extract",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "a_hi": "1025297326",
+            "a_lo": "1386250368",
+            "arg": "4403618485232500864",
+            "c": "4403618487425040512",
+            "c_hi": "1025297326",
+            "c_lo": "909115520"
+          }
+        }
+      ],
+      "guard_count": 4,
+      "law_id": "L2_Seccomp64_SplitWord_Equivalence",
+      "proved_unsat": true,
+      "single_guard_drops_all_sat": true,
+      "track": "GvisorCodeCert",
+      "verdict": "PROVED_UNSAT"
+    },
+    {
+      "ablations": [
+        {
+          "dropped_guard": "g_rank_nonneg",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "a": "-1",
+            "arch_guard_on": "1",
+            "b": "1",
+            "d": "0",
+            "exp_arch": "0",
+            "pkt_arch": "1"
+          }
+        },
+        {
+          "dropped_guard": "g_arch_mismatch",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "a": "2",
+            "arch_guard_on": "1",
+            "b": "1",
+            "d": "0",
+            "exp_arch": "0",
+            "pkt_arch": "0",
+            "rule_act": "1"
+          }
+        },
+        {
+          "dropped_guard": "g_arch_guard_enabled",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "a": "1",
+            "arch_guard_on": "2",
+            "b": "3",
+            "d": "2",
+            "exp_arch": "0",
+            "pkt_arch": "1",
+            "rule_act": "1"
+          }
+        }
+      ],
+      "guard_count": 3,
+      "law_id": "L3_ActionLattice_ArchFailClosed",
+      "proved_unsat": true,
+      "single_guard_drops_all_sat": true,
+      "track": "GvisorCodeCert",
+      "verdict": "PROVED_UNSAT"
+    },
+    {
+      "ablations": [
+        {
+          "dropped_guard": "g_request_admitted",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "cuse_check_on": "1",
+            "epoch_check_on": "1",
+            "fd_bounds_on": "1",
+            "fd_idx": "0",
+            "fd_table_len": "0",
+            "is_cuse_chr": "0",
+            "live_epoch": "0",
+            "req_epoch": "0"
+          }
+        },
+        {
+          "dropped_guard": "g_epoch_check_enabled",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "cuse_check_on": "1",
+            "epoch_check_on": "2",
+            "fd_bounds_on": "1",
+            "fd_idx": "0",
+            "fd_table_len": "1",
+            "is_cuse_chr": "0",
+            "live_epoch": "0",
+            "req_epoch": "1"
+          }
+        },
+        {
+          "dropped_guard": "g_cuse_check_enabled",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "cuse_check_on": "2",
+            "epoch_check_on": "1",
+            "fd_bounds_on": "1",
+            "fd_idx": "0",
+            "fd_table_len": "1",
+            "is_cuse_chr": "1",
+            "live_epoch": "0",
+            "req_epoch": "0"
+          }
+        },
+        {
+          "dropped_guard": "g_fd_bounds_enabled",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "cuse_check_on": "1",
+            "epoch_check_on": "1",
+            "fd_bounds_on": "2",
+            "fd_idx": "-1",
+            "fd_table_len": "0",
+            "is_cuse_chr": "0",
+            "live_epoch": "0",
+            "req_epoch": "0"
+          }
+        }
+      ],
+      "guard_count": 4,
+      "law_id": "L4_SystrapVfs_HandleScope",
+      "proved_unsat": true,
+      "single_guard_drops_all_sat": true,
+      "track": "GvisorCodeCert",
+      "verdict": "PROVED_UNSAT"
+    },
+    {
+      "ablations": [
+        {
+          "dropped_guard": "g_path_accepted",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "distinct_layers_on": "1",
+            "full_floor_on": "1",
+            "hops_len": "0",
+            "is_stub": "2",
+            "l1": "0",
+            "l2": "0",
+            "l3": "0",
+            "lite_floor_on": "1",
+            "mode": "2"
+          }
+        },
+        {
+          "dropped_guard": "g_vanguards_active",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "distinct_layers_on": "1",
+            "full_floor_on": "1",
+            "hops_len": "0",
+            "is_stub": "2",
+            "l1": "-2",
+            "l2": "0",
+            "l3": "-1",
+            "lite_floor_on": "1",
+            "mode": "0"
+          }
+        },
+        {
+          "dropped_guard": "g_lite_floor_enabled",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "distinct_layers_on": "1",
+            "full_floor_on": "1",
+            "hops_len": "0",
+            "is_stub": "2",
+            "l1": "-1",
+            "l2": "1",
+            "l3": "0",
+            "lite_floor_on": "2",
+            "mode": "1"
+          }
+        },
+        {
+          "dropped_guard": "g_full_floor_enabled",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "distinct_layers_on": "1",
+            "full_floor_on": "2",
+            "hops_len": "0",
+            "is_stub": "2",
+            "l1": "-2",
+            "l2": "0",
+            "l3": "-1",
+            "lite_floor_on": "1",
+            "mode": "2"
+          }
+        },
+        {
+          "dropped_guard": "g_distinct_layers_enabled",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "distinct_layers_on": "2",
+            "full_floor_on": "1",
+            "hops_len": "4",
+            "is_stub": "1",
+            "l1": "1",
+            "l2": "1",
+            "l3": "0",
+            "lite_floor_on": "1",
+            "mode": "2"
+          }
+        }
+      ],
+      "guard_count": 5,
+      "law_id": "L5_Vanguards_MinHop_Floor",
+      "proved_unsat": true,
+      "single_guard_drops_all_sat": true,
+      "track": "ArtiCodeCert",
+      "verdict": "PROVED_UNSAT"
+    },
+    {
+      "ablations": [
+        {
+          "dropped_guard": "g_pre_window_bounded",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "auth_on": "1",
+            "digest_match": "1",
+            "early_cap_on": "1",
+            "sendme_inc": "0",
+            "sendme_win": "1001",
+            "win_cap_on": "1"
+          }
+        },
+        {
+          "dropped_guard": "g_early_cap_enabled",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "auth_on": "1",
+            "early_cap_on": "2",
+            "early_cnt": "8",
+            "sendme_win": "1000",
+            "teardown": "False",
+            "win_cap_on": "1"
+          }
+        },
+        {
+          "dropped_guard": "g_sendme_auth_enabled",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "auth_on": "2",
+            "digest_match": "2",
+            "early_cap_on": "1",
+            "sendme_inc": "0",
+            "sendme_win": "1000",
+            "win_cap_on": "1"
+          }
+        },
+        {
+          "dropped_guard": "g_window_cap_enabled",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "auth_on": "1",
+            "digest_match": "1",
+            "early_cap_on": "1",
+            "sendme_inc": "1",
+            "sendme_win": "1000",
+            "win_cap_on": "2"
+          }
+        }
+      ],
+      "guard_count": 4,
+      "law_id": "L6_RelayEarly_Sendme_Bounds",
+      "proved_unsat": true,
+      "single_guard_drops_all_sat": true,
+      "track": "ArtiCodeCert",
+      "verdict": "PROVED_UNSAT"
+    },
+    {
+      "ablations": [
+        {
+          "dropped_guard": "g_stream_circuit_admitted",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "circ1": "0",
+            "circ2": "0",
+            "fam1": "0",
+            "fam2": "0",
+            "fam_on": "1",
+            "iso_on": "1",
+            "sub_on": "1"
+          }
+        },
+        {
+          "dropped_guard": "g_isolation_guard_enabled",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "circ1": "0",
+            "circ2": "0",
+            "fam1": "1",
+            "fam2": "0",
+            "fam_on": "1",
+            "ip1": "4294901760",
+            "ip2": "0",
+            "iso_on": "2",
+            "sub_on": "1",
+            "tok1": "1",
+            "tok2": "0"
+          }
+        },
+        {
+          "dropped_guard": "g_subnet16_guard_enabled",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "circ1": "1",
+            "circ2": "0",
+            "fam1": "1",
+            "fam2": "0",
+            "fam_on": "1",
+            "ip1": "0",
+            "ip2": "0",
+            "iso_on": "1",
+            "sub_on": "2",
+            "tok1": "1",
+            "tok2": "0"
+          }
+        },
+        {
+          "dropped_guard": "g_family_guard_enabled",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "circ1": "1",
+            "circ2": "0",
+            "fam1": "0",
+            "fam2": "0",
+            "fam_on": "2",
+            "ip1": "4294901760",
+            "ip2": "0",
+            "iso_on": "1",
+            "sub_on": "1",
+            "tok1": "1",
+            "tok2": "0"
+          }
+        }
+      ],
+      "guard_count": 4,
+      "law_id": "L7_StreamIsolation_SubnetDisjoint",
+      "proved_unsat": true,
+      "single_guard_drops_all_sat": true,
+      "track": "ArtiCodeCert",
+      "verdict": "PROVED_UNSAT"
+    },
+    {
+      "ablations": [
+        {
+          "dropped_guard": "g_range_ordered",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "hi": "65",
+            "lo": "4294966877",
+            "n_ranges": "6"
+          }
+        },
+        {
+          "dropped_guard": "g_span_capped_1000",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "hi": "1793278067",
+            "lo": "402653184",
+            "n_ranges": "63"
+          }
+        },
+        {
+          "dropped_guard": "g_range_count_capped_64",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "hi": "2277507648",
+            "lo": "2277506680",
+            "n_ranges": "2770703179"
+          }
+        }
+      ],
+      "guard_count": 3,
+      "law_id": "L8_Protover_RangeCap_NoOverflow",
+      "proved_unsat": true,
+      "single_guard_drops_all_sat": true,
+      "track": "ArtiCodeCert",
+      "verdict": "PROVED_UNSAT"
+    },
+    {
+      "ablations": [
+        {
+          "dropped_guard": "g_prior_gt_zero",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "G": "3",
+            "L": "-6",
+            "S": "7",
+            "Sl": "2"
+          }
+        },
+        {
+          "dropped_guard": "g_prior_lt_scale",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "G": "2",
+            "L": "11",
+            "S": "3",
+            "Sl": "0"
+          }
+        },
+        {
+          "dropped_guard": "g_guess_nonneg",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "G": "-7",
+            "L": "2",
+            "S": "7",
+            "Sl": "3"
+          }
+        },
+        {
+          "dropped_guard": "g_slip_nonneg",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "G": "7",
+            "L": "1",
+            "S": "6",
+            "Sl": "-2"
+          }
+        },
+        {
+          "dropped_guard": "g_nondegenerate_sum_lt_scale",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "G": "15",
+            "L": "5",
+            "S": "7",
+            "Sl": "15"
+          }
+        }
+      ],
+      "guard_count": 5,
+      "law_id": "L9_BKT_NonDegeneracy_Monotonicity",
+      "proved_unsat": true,
+      "single_guard_drops_all_sat": true,
+      "track": "PyBktCodeCert",
+      "verdict": "PROVED_UNSAT"
+    },
+    {
+      "ablations": [
+        {
+          "dropped_guard": "g_baker_guess_nonneg",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "G10": "-1",
+            "Sl10": "0"
+          }
+        },
+        {
+          "dropped_guard": "g_baker_guess_le_30pct",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "G10": "4001",
+            "Sl10": "0"
+          }
+        },
+        {
+          "dropped_guard": "g_baker_slip_nonneg",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "G10": "0",
+            "Sl10": "-1"
+          }
+        },
+        {
+          "dropped_guard": "g_baker_slip_le_10pct",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "G10": "3000",
+            "Sl10": "1001"
+          }
+        }
+      ],
+      "extra_checks": {
+        "beck_chang_twin_sat": true,
+        "beck_chang_twin_witness": {
+          "Ga": "2000",
+          "Gb": "7831",
+          "L0a": "8000",
+          "L0b": "2000",
+          "Sla": "1000",
+          "Slb": "3324"
+        }
+      },
+      "guard_count": 4,
+      "law_id": "L10_BeckChang_BoundedSeparation",
+      "proved_unsat": true,
+      "single_guard_drops_all_sat": true,
+      "track": "PyBktCodeCert",
+      "verdict": "PROVED_UNSAT"
+    },
+    {
+      "ablations": [
+        {
+          "dropped_guard": "g_L_nonneg",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "F11": "2",
+            "L11": "-7",
+            "Lstar": "3",
+            "S11": "6",
+            "T11": "2"
+          }
+        },
+        {
+          "dropped_guard": "g_L_le_scale",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "F11": "3",
+            "L11": "9",
+            "Lstar": "2",
+            "S11": "4",
+            "T11": "3"
+          }
+        },
+        {
+          "dropped_guard": "g_learn_nonneg",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "F11": "6",
+            "L11": "4",
+            "Lstar": "-6",
+            "S11": "6",
+            "T11": "-3"
+          }
+        },
+        {
+          "dropped_guard": "g_learn_le_scale",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "F11": "3",
+            "L11": "0",
+            "Lstar": "5",
+            "S11": "6",
+            "T11": "15"
+          }
+        },
+        {
+          "dropped_guard": "g_forget_pos",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "F11": "-4",
+            "L11": "5",
+            "Lstar": "-5",
+            "S11": "5",
+            "T11": "2"
+          }
+        },
+        {
+          "dropped_guard": "g_forget_le_scale",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "F11": "11",
+            "L11": "6",
+            "Lstar": "0",
+            "S11": "6",
+            "T11": "0"
+          }
+        },
+        {
+          "dropped_guard": "g_equilibrium_def",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "F11": "1",
+            "L11": "1",
+            "Lstar": "3",
+            "S11": "1",
+            "T11": "0"
+          }
+        }
+      ],
+      "guard_count": 7,
+      "law_id": "L11_BktForget_Simplex_Equilibrium",
+      "proved_unsat": true,
+      "single_guard_drops_all_sat": true,
+      "track": "PyBktCodeCert",
+      "verdict": "PROVED_UNSAT"
+    },
+    {
+      "ablations": [
+        {
+          "dropped_guard": "g_discrim_pos",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "S12": "1",
+            "a12": "0",
+            "p12": "0",
+            "p_hi": "0",
+            "p_lo": "-1"
+          }
+        },
+        {
+          "dropped_guard": "g_off_midpoint",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "S12": "-4",
+            "a12": "7",
+            "p12": "-2",
+            "p_hi": "-5",
+            "p_lo": "-7"
+          }
+        },
+        {
+          "dropped_guard": "g_ability_monotone",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "S12": "1",
+            "a12": "16",
+            "p12": "-2",
+            "p_hi": "-3",
+            "p_lo": "-1"
+          }
+        },
+        {
+          "dropped_guard": "g_prob_upper_bound",
+          "sat_confirmed": true,
+          "status": "sat",
+          "witness": {
+            "S12": "1",
+            "a12": "8",
+            "p12": "1",
+            "p_hi": "3",
+            "p_lo": "2"
+          }
+        }
+      ],
+      "guard_count": 4,
+      "law_id": "L12_IRT4PL_ForcedCeiling_Mislabel",
+      "proved_unsat": true,
+      "single_guard_drops_all_sat": true,
+      "track": "PyBktCodeCert",
+      "verdict": "PROVED_UNSAT"
+    }
+  ],
+  "ok": true,
+  "ollama_telemetry": {
+    "cpu_only_ok": true,
+    "max_size_vram": 0,
+    "models": [
+      {
+        "name": "embeddinggemma-2:latest",
+        "size_vram": 0
+      }
+    ],
+    "reachable": true
+  },
+  "proved_unsat_count": 12,
+  "schema_version": "wave92c-z3-prelock-v1",
+  "single_guard_drops_all_sat_laws": 12,
+  "total_laws": 12,
+  "total_single_guard_drop_sat_witnesses": 54,
+  "z3_version": "5.4.1"
+}

@@ -1,0 +1,20 @@
+--- a/pkg/seccomp/seccomp_rules.go
++++ b/pkg/seccomp/seccomp_rules.go
+@@ -487,16 +487,7 @@
+ 
+ // Render implements `ValueMatcher.Render`.
+ func (lt LessThan) Render(program *syscallProgram, labelSet *labelSet, value matchedValue) {
+-	high := high32Bits(uintptr(lt))
+-	// Assert the higher 32bits are less than or equal.
+-	// arg_high > high ? violation : continue
+-	value.LoadHigh32Bits()
+-	program.If(bpf.Jmp|bpf.Jgt|bpf.K, high, labelSet.Mismatched())
+-	// arg_high == high ? continue : success (arg_high < high)
+-	program.IfNot(bpf.Jmp|bpf.Jeq|bpf.K, high, labelSet.Matched())
+-	// Assert that the lower 32bits are less (assuming the
+-	// higher bits are equal).
+-	// arg_low >= low ? violation : continue
++	// MUTANT B1 (CVE-2019-9893 class): omit high 32-bit comparison (truncate to low 32 bits).
+ 	value.LoadLow32Bits()
+ 	program.If(bpf.Jmp|bpf.Jge|bpf.K, low32Bits(uintptr(lt)), labelSet.Mismatched())
+ 	program.JumpTo(labelSet.Matched())

@@ -1,0 +1,14 @@
+--- a/pkg/seccomp/seccomp.go
++++ b/pkg/seccomp/seccomp.go
+@@ -469,9 +469,9 @@
+ 	program.Label(defaultLabel)
+ 	program.Ret(defaultAction)
+ 
+-	// Label if the architecture didn't match:
++	// MUTANT B3: fail open on unknown AUDIT_ARCH.
+ 	program.Label(badArchLabel)
+-	program.Ret(p.Options.BadArchAction.BPF(defaultAction))
++	program.Ret(linux.SECCOMP_RET_ALLOW)
+ 
+ 	insns, err := program.program.Instructions()
+ 	if err != nil {

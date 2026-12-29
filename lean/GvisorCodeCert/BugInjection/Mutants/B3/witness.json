@@ -1,0 +1,14 @@
+{
+  "bug_id": "B3",
+  "advisory_id": "MUTANT-B3-ARCH-FAILOPEN",
+  "category": "mutant",
+  "description": "Returns SECCOMP_RET_ALLOW on badArchLabel instead of failing closed to BadArchAction/KillProcess.",
+  "target_files": [
+    "pkg/seccomp/seccomp.go"
+  ],
+  "patch": "patches/B3_mutant_arch_failopen.diff",
+  "patch_sha256": "5fa0eb56d825075cad0fbe3f92d71e00cbcd36eefba99f75d6df2e2d18d9ea77",
+  "witness_token": "WITNESS_GVISOR_ARCH_FAILOPEN",
+  "go_test_regex": "^TestWitnessB3_ArchConfusionFailOpen$",
+  "lean_disproof_theorem": "GvisorCodeCert.BugInjection.Mutants.B3.b3_mutated_violates_spec"
+}
