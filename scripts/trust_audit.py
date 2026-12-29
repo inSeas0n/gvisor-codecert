@@ -36,13 +36,27 @@ LEAN_THEOREM_DECL_RE = re.compile(
 GO_LINKNAME_RE = re.compile(r"//go:linkname\b")
 FORBIDDEN_GO_IMPORTS = {"unsafe", "C"}
 FORBIDDEN_PY_CALLS = {"eval", "exec", "__import__"}
-FORBIDDEN_PY_MODULES = {"ctypes"}
+FORBIDDEN_PY_MODULES = {"ctypes", "_ctypes"}
 FORBIDDEN_PY_ATTRS = {
     ("os", "system"),
     ("os", "popen"),
     ("pickle", "loads"),
+    ("pickle", "load"),
+    ("pickle", "Unpickler"),
     ("importlib", "import_module"),
 }
+FORBIDDEN_PY_GETATTR_NAMES = {
+    "eval",
+    "exec",
+    "__import__",
+    "system",
+    "popen",
+    "loads",
+    "load",
+    "Unpickler",
+    "import_module",
+}
+SUBPROCESS_EXEC_FUNCS = {"run", "Popen", "call", "check_call", "check_output"}
 
 
 def unquote_go_interpreted(inner: str) -> str:
@@ -318,16 +332,23 @@ def strip_lean_comments_and_strings(src: str, preserve_strings: bool = False) ->
                 i += 1
                 continue
 
-        # French-quoted identifier «...»
+        # French-quoted identifier «...» — inspect inner text against forbidden Lean tokens before redacting
         if ch == "\u00ab":
             start = i
             i += 1
             while i < n and src[i] != "\u00bb":
-                if src[i] == "\n":
-                    out.append("\n")
                 i += 1
+            end_inner = i
             i = min(n, i + 1)
-            out.append(src[start:i] if preserve_strings else " _id_ ")
+            seg = src[start:i]
+            if preserve_strings:
+                out.append(seg)
+            else:
+                inner = src[start + 1 : end_inner]
+                if LEAN_FORBIDDEN_RE.search(inner) or LEAN_AXIOM_DECL_RE.search(inner):
+                    out.append(f" {inner} ")
+                else:
+                    out.append("\n" * inner.count("\n") + " _id_ ")
             continue
 
         # Raw string r#*"..."#*
@@ -463,6 +484,11 @@ def scan_python_forbidden(src: str) -> list[str]:
 
     mod_aliases: dict[str, str] = {"builtins": "builtins", "__builtins__": "builtins"}
     fn_aliases: dict[str, str] = {c: c for c in FORBIDDEN_PY_CALLS}
+    getattr_aliases: set[str] = {"getattr"}
+    vars_aliases: set[str] = {"vars"}
+    dict_aliases: dict[str, str] = {"__builtins__": "builtins"}
+    subprocess_fn_aliases: set[str] = set()
+    unsafe_kwargs_dicts: set[str] = set()
 
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
@@ -477,7 +503,7 @@ def scan_python_forbidden(src: str) -> list[str]:
                 violations.append(f"forbidden_python_import:{root_mod}")
             for alias in node.names:
                 if alias.name == "*":
-                    if root_mod in ("os", "pickle", "builtins", "importlib", "ctypes"):
+                    if root_mod in ("os", "pickle", "builtins", "importlib", "ctypes", "_ctypes", "subprocess"):
                         violations.append(f"forbidden_python_star_import:{node.module}")
                     continue
                 target_name = alias.asname or alias.name
@@ -485,6 +511,60 @@ def scan_python_forbidden(src: str) -> list[str]:
                     node.module == "builtins" and alias.name in FORBIDDEN_PY_CALLS
                 ):
                     fn_aliases[target_name] = f"{node.module}.{alias.name}"
+                elif node.module == "builtins" and alias.name == "getattr":
+                    getattr_aliases.add(target_name)
+                elif node.module == "builtins" and alias.name == "vars":
+                    vars_aliases.add(target_name)
+                elif node.module == "subprocess" and alias.name in SUBPROCESS_EXEC_FUNCS:
+                    subprocess_fn_aliases.add(target_name)
+
+    def is_getattr_expr(expr: ast.AST) -> bool:
+        if isinstance(expr, ast.Name) and expr.id in getattr_aliases:
+            return True
+        if isinstance(expr, ast.Attribute) and isinstance(expr.value, ast.Name):
+            return mod_aliases.get(expr.value.id, expr.value.id) == "builtins" and expr.attr == "getattr"
+        return False
+
+    def is_vars_expr(expr: ast.AST) -> bool:
+        if isinstance(expr, ast.Name) and expr.id in vars_aliases:
+            return True
+        if isinstance(expr, ast.Attribute) and isinstance(expr.value, ast.Name):
+            return mod_aliases.get(expr.value.id, expr.value.id) == "builtins" and expr.attr == "vars"
+        return False
+
+    def resolve_dict_mod(expr: ast.AST) -> str | None:
+        if isinstance(expr, ast.Name) and expr.id in dict_aliases:
+            return dict_aliases[expr.id]
+        if isinstance(expr, ast.Attribute) and expr.attr == "__dict__" and isinstance(expr.value, ast.Name):
+            mod = mod_aliases.get(expr.value.id, expr.value.id)
+            if mod in ("builtins", "os", "pickle", "importlib"):
+                return mod
+        if isinstance(expr, ast.Call) and is_vars_expr(expr.func) and len(expr.args) == 1:
+            arg0 = expr.args[0]
+            if isinstance(arg0, ast.Name):
+                mod = mod_aliases.get(arg0.id, arg0.id)
+                if mod in ("builtins", "os", "pickle", "importlib"):
+                    return mod
+        return None
+
+    def is_forbidden_for_mod(mod: str, attr: str) -> bool:
+        return (mod, attr) in FORBIDDEN_PY_ATTRS or (mod == "builtins" and attr in FORBIDDEN_PY_CALLS)
+
+    def dict_has_nonfalse_shell(expr: ast.Dict) -> bool:
+        for dk, dv in zip(expr.keys, expr.values):
+            if isinstance(dk, ast.Constant) and dk.value == "shell":
+                if not (isinstance(dv, ast.Constant) and dv.value is False):
+                    return True
+        return False
+
+    def is_subprocess_call(func: ast.AST) -> bool:
+        if isinstance(func, ast.Name) and func.id in subprocess_fn_aliases:
+            return True
+        if isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name):
+            mod = mod_aliases.get(func.value.id, func.value.id)
+            if mod == "subprocess" and func.attr in SUBPROCESS_EXEC_FUNCS:
+                return True
+        return False
 
     def resolve_expr(expr: ast.AST) -> str | None:
         if isinstance(expr, ast.Name):
@@ -493,18 +573,27 @@ def scan_python_forbidden(src: str) -> list[str]:
             return None
         if isinstance(expr, ast.Attribute) and isinstance(expr.value, ast.Name):
             mod = mod_aliases.get(expr.value.id, expr.value.id)
-            if (mod, expr.attr) in FORBIDDEN_PY_ATTRS or (mod == "builtins" and expr.attr in FORBIDDEN_PY_CALLS):
+            if is_forbidden_for_mod(mod, expr.attr):
                 return f"{mod}.{expr.attr}"
-        if isinstance(expr, ast.Subscript) and isinstance(expr.value, ast.Attribute):
-            if isinstance(expr.value.value, ast.Name):
-                mod = mod_aliases.get(expr.value.value.id, expr.value.value.id)
-                if mod == "builtins" and expr.value.attr == "__dict__":
-                    if isinstance(expr.slice, ast.Constant) and expr.slice.value in FORBIDDEN_PY_CALLS:
-                        return f"builtins.{expr.slice.value}"
+        if isinstance(expr, ast.Subscript):
+            dmod = resolve_dict_mod(expr.value)
+            if dmod and isinstance(expr.slice, ast.Constant) and isinstance(expr.slice.value, str):
+                if is_forbidden_for_mod(dmod, expr.slice.value):
+                    return f"{dmod}.{expr.slice.value}"
+        if isinstance(expr, ast.Call):
+            if isinstance(expr.func, ast.Attribute) and expr.func.attr == "get" and len(expr.args) >= 1:
+                dmod = resolve_dict_mod(expr.func.value)
+                if dmod and isinstance(expr.args[0], ast.Constant) and isinstance(expr.args[0].value, str):
+                    if is_forbidden_for_mod(dmod, expr.args[0].value):
+                        return f"{dmod}.{expr.args[0].value}"
+            if is_getattr_expr(expr.func) and len(expr.args) >= 2:
+                if isinstance(expr.args[1], ast.Constant) and isinstance(expr.args[1].value, str):
+                    if expr.args[1].value in FORBIDDEN_PY_GETATTR_NAMES:
+                        return f"getattr.{expr.args[1].value}"
         return None
 
-    # Fixed-point propagation over Assign & AnnAssign (handles multi-hop aliases & tuple unpacking)
-    for _ in range(6):
+    # Fixed-point propagation over Assign & AnnAssign (multi-hop aliases, tuple unpacking, getattr/vars/dict aliases)
+    for _ in range(8):
         changed = False
         for node in ast.walk(tree):
             pairs: list[tuple[ast.AST, ast.AST]] = []
@@ -515,10 +604,28 @@ def scan_python_forbidden(src: str) -> list[str]:
                 pairs.append((node.target, node.value))
             for tgt, val in pairs:
                 if isinstance(tgt, ast.Name):
-                    if isinstance(val, ast.Name) and val.id in mod_aliases:
-                        if tgt.id not in mod_aliases:
-                            mod_aliases[tgt.id] = mod_aliases[val.id]
-                            changed = True
+                    if isinstance(val, ast.Name) and val.id in mod_aliases and tgt.id not in mod_aliases:
+                        mod_aliases[tgt.id] = mod_aliases[val.id]
+                        changed = True
+                    if is_getattr_expr(val) and tgt.id not in getattr_aliases:
+                        getattr_aliases.add(tgt.id)
+                        changed = True
+                    if is_vars_expr(val) and tgt.id not in vars_aliases:
+                        vars_aliases.add(tgt.id)
+                        changed = True
+                    if is_subprocess_call(val) and tgt.id not in subprocess_fn_aliases:
+                        subprocess_fn_aliases.add(tgt.id)
+                        changed = True
+                    dmod = resolve_dict_mod(val)
+                    if dmod and dict_aliases.get(tgt.id) != dmod:
+                        dict_aliases[tgt.id] = dmod
+                        changed = True
+                    if isinstance(val, ast.Dict) and dict_has_nonfalse_shell(val) and tgt.id not in unsafe_kwargs_dicts:
+                        unsafe_kwargs_dicts.add(tgt.id)
+                        changed = True
+                    elif isinstance(val, ast.Name) and val.id in unsafe_kwargs_dicts and tgt.id not in unsafe_kwargs_dicts:
+                        unsafe_kwargs_dicts.add(tgt.id)
+                        changed = True
                     res = resolve_expr(val)
                     if res and fn_aliases.get(tgt.id) != res:
                         fn_aliases[tgt.id] = res
@@ -526,6 +633,16 @@ def scan_python_forbidden(src: str) -> list[str]:
                 elif isinstance(tgt, (ast.Tuple, ast.List)) and isinstance(val, (ast.Tuple, ast.List)):
                     for t_el, v_el in zip(tgt.elts, val.elts):
                         if isinstance(t_el, ast.Name):
+                            if is_getattr_expr(v_el) and t_el.id not in getattr_aliases:
+                                getattr_aliases.add(t_el.id)
+                                changed = True
+                            if is_vars_expr(v_el) and t_el.id not in vars_aliases:
+                                vars_aliases.add(t_el.id)
+                                changed = True
+                            dmod = resolve_dict_mod(v_el)
+                            if dmod and dict_aliases.get(t_el.id) != dmod:
+                                dict_aliases[t_el.id] = dmod
+                                changed = True
                             res = resolve_expr(v_el)
                             if res and fn_aliases.get(t_el.id) != res:
                                 fn_aliases[t_el.id] = res
@@ -539,26 +656,22 @@ def scan_python_forbidden(src: str) -> list[str]:
         resolved = resolve_expr(node.func)
         if resolved:
             violations.append(f"forbidden_python_call:{resolved}")
-        if isinstance(node.func, ast.Name) and node.func.id == "getattr" and len(node.args) >= 2:
-            if isinstance(node.args[1], ast.Constant) and node.args[1].value in (
-                "eval",
-                "exec",
-                "__import__",
-                "system",
-                "popen",
-                "loads",
-                "import_module",
-            ):
+        if is_getattr_expr(node.func) and len(node.args) >= 2:
+            if isinstance(node.args[1], ast.Constant) and node.args[1].value in FORBIDDEN_PY_GETATTR_NAMES:
                 violations.append(f"forbidden_python_getattr:{node.args[1].value}")
+        is_subproc = is_subprocess_call(node.func)
         for kw in node.keywords:
             if kw.arg == "shell":
                 if not (isinstance(kw.value, ast.Constant) and kw.value.value is False):
                     violations.append("forbidden_python_shell_nonfalse")
-            elif kw.arg is None and isinstance(kw.value, ast.Dict):
-                for dk, dv in zip(kw.value.keys, kw.value.values):
-                    if isinstance(dk, ast.Constant) and dk.value == "shell":
-                        if not (isinstance(dv, ast.Constant) and dv.value is False):
-                            violations.append("forbidden_python_shell_kwargs_nonfalse")
+            elif kw.arg is None:
+                if isinstance(kw.value, ast.Dict):
+                    if dict_has_nonfalse_shell(kw.value):
+                        violations.append("forbidden_python_shell_kwargs_nonfalse")
+                elif isinstance(kw.value, ast.Name) and kw.value.id in unsafe_kwargs_dicts:
+                    violations.append("forbidden_python_shell_kwargs_var_nonfalse")
+                elif is_subproc:
+                    violations.append("forbidden_python_subprocess_dynamic_kwargs")
     return violations
 
 
@@ -865,6 +978,8 @@ def run_self_test() -> dict:
     checks["reject_lean_french_quote_and_inline_axiom"] = (
         len(scan_lean_forbidden('def \u00ab"\u00bb : Nat := 0\ndef bad : Nat := sorry\n')) > 0
         and len(scan_lean_forbidden("namespace X axiom badAx : False\n")) > 0
+        and len(scan_lean_forbidden("def \u00absorryAx\u00bb := 1\n")) > 0
+        and len(scan_lean_forbidden("def \u00absorry\u00bb := 1\n")) > 0
     )
 
     py_evasions = [
@@ -872,13 +987,22 @@ def run_self_test() -> dict:
         'from os import system as run_cmd\nrun_cmd("id")\n',
         'import builtins as b\na = b.eval\nc = a\nc("1")\n',
         'import builtins\nf = builtins.__dict__["exec"]\nf("pass")\n',
+        'import builtins\nf = builtins.__dict__.get("eval")\nf("1")\n',
+        'import builtins\nd = vars(builtins)\nd["eval"]("1")\n',
+        '__builtins__["exec"]("pass")\n',
+        'import builtins\ng = getattr\nf = g(builtins, "eval")\nf("1")\n',
+        'import pickle\npickle.load(open("x", "rb"))\n',
+        'from pickle import Unpickler\nUnpickler(None)\n',
         'import os, ctypes\n',
+        'import _ctypes\n',
         'from importlib import import_module\nimport_module("os")\n',
         'import subprocess\nsubprocess.run("ls", shell=True)\n',
+        'import subprocess\nopts = {"shell": True}\nsubprocess.run("ls", **opts)\n',
+        'import subprocess\ndef f(opts):\n    subprocess.run("ls", **opts)\n',
     ]
     checks["reject_python_ast_evasions"] = all(len(scan_python_forbidden(s)) > 0 for s in py_evasions)
 
-    with tempfile.TemporaryDirectory(prefix="w92c_gvisor_ag_") as td:
+    with tempfile.TemporaryDirectory(prefix="gvisor_codecert_ag_") as td:
         tmp = pathlib.Path(td)
         (tmp / "lean" / "GvisorCodeCert" / "Spec").mkdir(parents=True)
         (tmp / "lean" / "GvisorCodeCert" / "Proofs").mkdir(parents=True)

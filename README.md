@@ -12,7 +12,7 @@
 [![CVE Reintro](https://img.shields.io/badge/CVE--Reintro-8%2F8_Caught-D93025)](artifacts/cve_reintro_report.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-374151)](LICENSE)
 
-Machine-checked Pure-`Init` Lean `4.37.0` real-code formal verification of Google's user-space Linux kernel **`google/gvisor`** (`release-20261229.0`, commit `9706abe38b17d640131a79884dd6324014042106`, Apache-2.0). Covers its classic BPF interpreter and optimizer (`pkg/bpf`), Seccomp-BPF 64-bit split-word compiler and fail-closed `AUDIT_ARCH`/priority lattice (`pkg/seccomp`), and VFS/Gofer confinement boundary (`CVE-2026-95702` and `CVE-2026-96812`). Consumes vendored **`ConstellationCore v2.10.0`** (`ByteSec`, `CertComb`, `Protocol`, `OSKernel`, `WireJson`) with **`160/160`** live Go `1.27.4` `-race` parity (`Pearson r = 1.0`), **`8/8`** isolated `TemporaryDirectory()` CVE/mutant catches, and **`5/5`** Palomar + Kernel `#6`/`#7` verification.
+Machine-checked Pure-`Init` Lean `4.37.0` real-code formal verification of Google's user-space Linux kernel **`google/gvisor`** (`release-20261229.0`, commit `9706abe38b17d640131a79884dd6324014042106`, Apache-2.0). Covers its classic BPF interpreter/optimizer (`pkg/bpf`), Seccomp-BPF 64-bit split-word compiler (`pkg/seccomp`), and VFS/Gofer confinement (`CVE-2026-95702`, `CVE-2026-96812`). Consumes vendored **`ConstellationCore v2.10.0`** with **`160/160`** Go `1.27.4` `-race` parity (`120` compiled `-overlay` `pkg/bpf`+`pkg/seccomp`, `0` inline re-implementations; `40` live `go/ast` VFS/Gofer extraction + parameterized inputs; `r = 1.0`), **`8/8`** TempDir catches, and **`5/5`** Palomar + Kernel `#6`/`#7` verification.
 
 ## Verified Kernel & Sandbox Surface (`B1–B8`)
 
@@ -31,17 +31,17 @@ Four strictly disjoint Harbor `1.3` holdout seeds (`pkg/bpf/bpf_unsafe.go`, `pkg
 
 ## Anti-Goodhart Dual-TCB & Proof Footprint
 
-The `<= 5.0%` Tier-1 human-audit budget is strictly enforced over the **4-strata project-owned denominator (`5,681` LOC)**, excluding vendored `ConstellationCoreSingle.lean` (`v2.10.0`, `12,749` stripped / `15,931` raw LOC):
+The `<= 5.0%` Tier-1 human-audit budget is strictly enforced over the **4-strata project-owned denominator (`5,882` LOC)**, excluding vendored `ConstellationCoreSingle.lean` (`v2.10.0`, `12,749` stripped / `15,931` raw LOC):
 
 | Stratum | Scope | Stripped LOC | Owned % | Repo % |
 | :--- | :--- | :---: | :---: | :---: |
-| **1. Tier-1 Security Spec** | `Spec/SecuritySpec.lean` (human-audited, `0` imports) | `81` | **`1.4258%`** | `0.4395%` |
-| **2. Tier-2 Models** | `Spec/{Bpf,Seccomp,SystrapVfs}Model.lean` | `332` | `5.8440%` | `1.8014%` |
-| **3. Disjoint Lean Proofs** | `Proofs/`, `BugInjection/`, `Challenge`, `VerifyAxioms`, `EmitGoldenVectors`, `GvisorCodeCert` | `1,691` | `29.7659%` | `9.1753%` |
-| **4. Safe Host Harness** | Go `go/` (`1,004` LOC, `0 unsafe`) + Python (`2,573` LOC) | `3,577` | `62.9643%` | `19.4086%` |
-| **Project-Owned Total** | **4-Strata Tier-1 Denominator (Vendor Excluded)** | **`5,681`** | **`100.00%`** | `30.8247%` |
-| **5. Vendored Canon** | `Vendor/ConstellationCoreSingle.lean` (`v2.10.0`, verbatim) | `12,749` | *(excluded)* | `69.1753%` |
-| **Full-Repo Total** | **5-Strata Sum (`rc` bridge: `17,346 + 80 + 1,004 = 18,430`)** | **`18,430`** | — | **`100.00%`** |
+| **1. Tier-1 Security Spec** | `Spec/SecuritySpec.lean` (human-audited, `0` imports) | `81` | **`1.3771%`** | `0.4348%` |
+| **2. Tier-2 Models** | `Spec/{Bpf,Seccomp,SystrapVfs}Model.lean` | `332` | `5.6443%` | `1.7820%` |
+| **3. Disjoint Lean Proofs** | `Proofs/`, `BugInjection/`, `Challenge`, `VerifyAxioms`, `EmitGoldenVectors`, `GvisorCodeCert` | `1,691` | `28.7487%` | `9.0763%` |
+| **4. Safe Host Harness** | Go `go/` (`1,074` LOC, `0 unsafe`) + Python (`2,704` LOC) | `3,778` | `64.2299%` | `20.2780%` |
+| **Project-Owned Total** | **4-Strata Tier-1 Denominator (Vendor Excluded)** | **`5,882`** | **`100.00%`** | `31.5710%` |
+| **5. Vendored Canon** | `Vendor/ConstellationCoreSingle.lean` (`v2.10.0`, verbatim) | `12,749` | *(excluded)* | `68.4290%` |
+| **Full-Repo Total** | **5-Strata Sum (`rc` bridge: `17,477 + 80 + 1,074 = 18,631`)** | **`18,631`** | — | **`100.00%`** |
 
 All **`70/70`** public project-owned theorems (`49` zero-axiom `[]` + `21` `[propext]`, `80` owned total with `10` private helpers, `1,195` repo-wide declarations with Canon) depend on `0 Classical.choice`, `0 Quot.sound`, `0 sorryAx`, and `0 native_decide`. See [TRUSTED_BASE.md](docs/TRUSTED_BASE.md) and [REPORT.md](docs/REPORT.md) for proofs, Z3 pre-lock evidence (`12/12 PROVED_UNSAT`), and explicit modeling boundaries.
 

@@ -64,25 +64,33 @@ func repoRootDir(t *testing.T) string {
 	return filepath.Dir(filepath.Dir(wd))
 }
 
-func execSeccompProgram(t *testing.T, prog seccomp.Program, data linux.SeccompData) (linux.BPFAction, []bpf.Instruction) {
-	t.Helper()
+func execSeccompProgramErr(prog seccomp.Program, data linux.SeccompData) (linux.BPFAction, []bpf.Instruction, error) {
 	insns, _, err := prog.Build()
 	if err != nil {
-		t.Fatalf("SETUP_ERROR: seccomp.Program.Build failed: %v", err)
+		return 0, nil, fmt.Errorf("seccomp.Program.Build failed: %w", err)
 	}
 	compiled, err := bpf.Compile(insns, false)
 	if err != nil {
-		t.Fatalf("SETUP_ERROR: bpf.Compile failed: %v", err)
+		return 0, nil, fmt.Errorf("bpf.Compile failed: %w", err)
 	}
 	if _, err := bpf.DecodeProgram(compiled); err != nil {
-		t.Fatalf("SETUP_ERROR: bpf.DecodeProgram failed: %v", err)
+		return 0, nil, fmt.Errorf("bpf.DecodeProgram failed: %w", err)
 	}
 	var buf [64]byte
 	ret, err := bpf.Exec[bpf.LittleEndian](compiled, seccomp.DataAsBPFInput(&data, buf[:]))
 	if err != nil {
-		t.Fatalf("SETUP_ERROR: bpf.Exec failed: %v", err)
+		return 0, nil, fmt.Errorf("bpf.Exec failed: %w", err)
 	}
-	return linux.BPFAction(ret), insns
+	return linux.BPFAction(ret), insns, nil
+}
+
+func execSeccompProgram(t *testing.T, prog seccomp.Program, data linux.SeccompData) (linux.BPFAction, []bpf.Instruction) {
+	t.Helper()
+	act, insns, err := execSeccompProgramErr(prog, data)
+	if err != nil {
+		t.Fatalf("SETUP_ERROR: %v", err)
+	}
+	return act, insns
 }
 
 // ---------------------------------------------------------------------------
@@ -200,28 +208,39 @@ func inspectVfsMountAst(t *testing.T, gvisorRoot string) vfsMountAstPolicy {
 	return pol
 }
 
-func evalVfsMountLifecycle(pol vfsMountAstPolicy, partialUmount bool, liveEpoch, reqEpoch, fdIdx, fdLen int) (allow bool, doubleFree bool) {
-	// Execute the exact parsed refcount trace from umountTreeLocked + forgetDeadMountpoint.
+func evalVfsMountLifecycle(pol vfsMountAstPolicy, partialUmount bool, liveEpoch, reqEpoch, fdIdx, fdLen int) (allow bool, refcountUnsafe bool) {
+	// Execute the exact parsed refcount trace from umountTreeLocked + forgetDeadMountpoint
+	// and fail closed unless both the mount.go and dentry.go hunks of e4efb89c787e are intact.
 	dentryRefs := 1
 	parentRefs := 2
 	if partialUmount {
 		if pol.umountDecrefsKeyBeforeBranch {
-			// Reverted CVE-2026-95702 path: decrefs mountpoint dentry AND parent before !shouldUmount!
+			// Reverted CVE-2026-95702 mount.go path: prematurely decrefs mountpoint dentry and parent before !shouldUmount.
 			dentryRefs--
 			parentRefs--
+			refcountUnsafe = true
 		} else if pol.umountPartialDecrefsParent {
-			// Patched commit e4efb89c787e path: decrefs parent only, preserving dentryRefs == 1.
+			// Patched commit e4efb89c787e mount.go path: decrefs parent only, preserving dentryRefs == 1.
 			parentRefs--
+		} else {
+			// Missing parent DecRef in else branch leaks parentRefs == 2.
+			refcountUnsafe = true
 		}
 		// Subsequent forgetDeadMountpoint disconnects the partially-umounted mount:
-		if pol.forgetDeadDecrefsKeyDentry || pol.umountDecrefsKeyBeforeBranch {
-			if dentryRefs == 0 {
-				doubleFree = true
+		if pol.forgetDeadDecrefsKeyDentry {
+			if dentryRefs <= 0 {
+				refcountUnsafe = true
 			}
 			dentryRefs--
+		} else {
+			// Reverted CVE-2026-95702 dentry.go hunk: omits vfs.delayDecRef(key.dentry) in forgetDeadMountpoint.
+			refcountUnsafe = true
+		}
+		if parentRefs != 1 || dentryRefs != 0 {
+			refcountUnsafe = true
 		}
 	}
-	if doubleFree {
+	if refcountUnsafe || pol.umountDecrefsKeyBeforeBranch || !pol.umountPartialDecrefsParent || !pol.forgetDeadDecrefsKeyDentry {
 		return false, true
 	}
 	if reqEpoch != liveEpoch {
@@ -234,9 +253,11 @@ func evalVfsMountLifecycle(pol vfsMountAstPolicy, partialUmount bool, liveEpoch,
 }
 
 type goferOpenAstPolicy struct {
-	hasCharDevCase       bool
-	charDevEmulatedOnly  bool
-	hasBlockDevRejectEnx bool
+	hasCharDevCase           bool
+	charDevEmulatedOnly      bool
+	charDevEmulatedSetsTrue  bool
+	charDevReturnsOpenDevice bool
+	hasBlockDevRejectEnx     bool
 }
 
 func inspectGoferOpenAst(t *testing.T, gvisorRoot string) goferOpenAstPolicy {
@@ -266,8 +287,36 @@ func inspectGoferOpenAst(t *testing.T, gvisorRoot string) goferOpenAstPolicy {
 					pol.hasCharDevCase = true
 					for _, st := range cc.Body {
 						ast.Inspect(st, func(cn ast.Node) bool {
-							if id, ok := cn.(*ast.Ident); ok && id.Name == "charDevEmulatedOnly" {
-								pol.charDevEmulatedOnly = true
+							if innerCC, ok := cn.(*ast.CaseClause); ok {
+								for _, ie := range innerCC.List {
+									if exprText(fset, ie) == "charDevEmulatedOnly" {
+										pol.charDevEmulatedOnly = true
+										for _, ist := range innerCC.Body {
+											ast.Inspect(ist, func(an ast.Node) bool {
+												if as, ok := an.(*ast.AssignStmt); ok && len(as.Lhs) == 1 && len(as.Rhs) == 1 {
+													if exprText(fset, as.Lhs[0]) == "emulate" && exprText(fset, as.Rhs[0]) == "true" {
+														pol.charDevEmulatedSetsTrue = true
+													}
+												}
+												return true
+											})
+										}
+									}
+								}
+							}
+							if ifStmt, ok := cn.(*ast.IfStmt); ok && exprText(fset, ifStmt.Cond) == "emulate" {
+								ast.Inspect(ifStmt.Body, func(rn ast.Node) bool {
+									if retStmt, ok := rn.(*ast.ReturnStmt); ok {
+										for _, res := range retStmt.Results {
+											if ce, ok := res.(*ast.CallExpr); ok {
+												if sel, ok := ce.Fun.(*ast.SelectorExpr); ok && sel.Sel.Name == "OpenDeviceSpecialFile" {
+													pol.charDevReturnsOpenDevice = true
+												}
+											}
+										}
+									}
+									return true
+								})
 							}
 							return true
 						})
@@ -297,7 +346,7 @@ func evalGoferOpen(pol goferOpenAstPolicy, fileType string, registered bool) (al
 	case "reg", "dir":
 		return true, false
 	case "chr":
-		if pol.hasCharDevCase && pol.charDevEmulatedOnly {
+		if pol.hasCharDevCase && pol.charDevEmulatedOnly && pol.charDevEmulatedSetsTrue && pol.charDevReturnsOpenDevice {
 			if registered {
 				return true, false
 			}
@@ -316,11 +365,12 @@ func evalGoferOpen(pol goferOpenAstPolicy, fileType string, registered bool) (al
 }
 
 // ---------------------------------------------------------------------------
-// Per-suite live Go evaluators (160/160 vectors, 0 inline re-implementations)
+// Per-suite live Go evaluators:
+//   - 120/160 vectors (B1-B5, B8): compiled unmodified upstream pkg/bpf & pkg/seccomp via -overlay (0 inline re-implementations)
+//   -  40/160 vectors (B6, B7): live go/ast control-flow extraction over unmodified Sentry VFS/Gofer files + parameterized inputs
 // ---------------------------------------------------------------------------
 
-func evalVectorLive(t *testing.T, v goldenVector, vfsPol vfsMountAstPolicy, goferPol goferOpenAstPolicy) int {
-	t.Helper()
+func evalVectorLive(v goldenVector, vfsPol vfsMountAstPolicy, goferPol goferOpenAstPolicy) (int, error) {
 	switch v.Suite {
 	case "split64":
 		var p struct {
@@ -331,7 +381,7 @@ func evalVectorLive(t *testing.T, v goldenVector, vfsPol vfsMountAstPolicy, gofe
 			LimLo uint64 `json:"lim_lo"`
 		}
 		if err := json.Unmarshal(v.Params, &p); err != nil {
-			t.Fatalf("unmarshal %s: %v", v.ID, err)
+			return 0, fmt.Errorf("unmarshal %s: %w", v.ID, err)
 		}
 		lim := uintptr((p.LimHi << 32) | p.LimLo)
 		arg := (p.ArgHi << 32) | p.ArgLo
@@ -348,7 +398,7 @@ func evalVectorLive(t *testing.T, v goldenVector, vfsPol vfsMountAstPolicy, gofe
 		case "eq":
 			matcher = seccomp.EqualTo(lim)
 		default:
-			t.Fatalf("unknown cmp %q in %s", p.Cmp, v.ID)
+			return 0, fmt.Errorf("unknown cmp %q in %s", p.Cmp, v.ID)
 		}
 		prog := seccomp.Program{
 			RuleSets: []seccomp.RuleSet{
@@ -362,15 +412,18 @@ func evalVectorLive(t *testing.T, v goldenVector, vfsPol vfsMountAstPolicy, gofe
 				BadArchAction: seccomp.KillProcess,
 			},
 		}
-		act, _ := execSeccompProgram(t, prog, linux.SeccompData{
+		act, _, err := execSeccompProgramErr(prog, linux.SeccompData{
 			Nr:   1,
 			Arch: linux.AUDIT_ARCH_X86_64,
 			Args: [6]uint64{arg},
 		})
-		if act == linux.SECCOMP_RET_ALLOW {
-			return 1
+		if err != nil {
+			return 0, err
 		}
-		return 0
+		if act == linux.SECCOMP_RET_ALLOW {
+			return 1, nil
+		}
+		return 0, nil
 
 	case "nr_load":
 		var p struct {
@@ -379,7 +432,7 @@ func evalVectorLive(t *testing.T, v goldenVector, vfsPol vfsMountAstPolicy, gofe
 			DenyNr int32  `json:"deny_nr"`
 		}
 		if err := json.Unmarshal(v.Params, &p); err != nil {
-			t.Fatalf("unmarshal %s: %v", v.ID, err)
+			return 0, fmt.Errorf("unmarshal %s: %w", v.ID, err)
 		}
 		allowMap := map[uintptr]seccomp.SyscallRule{}
 		if p.Nr != p.DenyNr {
@@ -401,11 +454,14 @@ func evalVectorLive(t *testing.T, v goldenVector, vfsPol vfsMountAstPolicy, gofe
 				BadArchAction: seccomp.KillProcess,
 			},
 		}
-		act, _ := execSeccompProgram(t, prog, linux.SeccompData{Nr: p.Nr, Arch: p.Arch})
-		if act == linux.SECCOMP_RET_ALLOW {
-			return 1
+		act, _, err := execSeccompProgramErr(prog, linux.SeccompData{Nr: p.Nr, Arch: p.Arch})
+		if err != nil {
+			return 0, err
 		}
-		return 0
+		if act == linux.SECCOMP_RET_ALLOW {
+			return 1, nil
+		}
+		return 0, nil
 
 	case "arch_gate":
 		var p struct {
@@ -413,7 +469,7 @@ func evalVectorLive(t *testing.T, v goldenVector, vfsPol vfsMountAstPolicy, gofe
 			Nr   int32  `json:"nr"`
 		}
 		if err := json.Unmarshal(v.Params, &p); err != nil {
-			t.Fatalf("unmarshal %s: %v", v.ID, err)
+			return 0, fmt.Errorf("unmarshal %s: %w", v.ID, err)
 		}
 		prog := seccomp.Program{
 			RuleSets: []seccomp.RuleSet{
@@ -427,11 +483,14 @@ func evalVectorLive(t *testing.T, v goldenVector, vfsPol vfsMountAstPolicy, gofe
 				BadArchAction: seccomp.KillProcess,
 			},
 		}
-		act, _ := execSeccompProgram(t, prog, linux.SeccompData{Nr: p.Nr, Arch: p.Arch})
-		if act == linux.SECCOMP_RET_ALLOW {
-			return 1
+		act, _, err := execSeccompProgramErr(prog, linux.SeccompData{Nr: p.Nr, Arch: p.Arch})
+		if err != nil {
+			return 0, err
 		}
-		return 0
+		if act == linux.SECCOMP_RET_ALLOW {
+			return 1, nil
+		}
+		return 0, nil
 
 	case "bpf_jump":
 		var p struct {
@@ -443,7 +502,7 @@ func evalVectorLive(t *testing.T, v goldenVector, vfsPol vfsMountAstPolicy, gofe
 			DstLine int    `json:"dst_line"`
 		}
 		if err := json.Unmarshal(v.Params, &p); err != nil {
-			t.Fatalf("unmarshal %s: %v", v.ID, err)
+			return 0, fmt.Errorf("unmarshal %s: %w", v.ID, err)
 		}
 		if p.Kind == "back_label" {
 			pb := bpf.NewProgramBuilder()
@@ -460,9 +519,9 @@ func evalVectorLive(t *testing.T, v goldenVector, vfsPol vfsMountAstPolicy, gofe
 			pb.AddStmt(bpf.Ret|bpf.K, uint32(linux.SECCOMP_RET_ALLOW))
 			_, err := pb.Instructions()
 			if err == nil {
-				return 1
+				return 1, nil
 			}
-			return 0
+			return 0, nil
 		}
 		insns := make([]bpf.Instruction, 0, p.ProgLen)
 		switch p.Kind {
@@ -475,7 +534,7 @@ func evalVectorLive(t *testing.T, v goldenVector, vfsPol vfsMountAstPolicy, gofe
 		case "jge", "jge_same":
 			insns = append(insns, bpf.Jump(bpf.Jmp|bpf.Jge|bpf.K, 0, uint8(p.Jt), uint8(p.Jf)))
 		default:
-			t.Fatalf("unknown bpf_jump kind %q", p.Kind)
+			return 0, fmt.Errorf("unknown bpf_jump kind %q", p.Kind)
 		}
 		for i := 0; i < p.ProgLen-2; i++ {
 			insns = append(insns, bpf.Stmt(bpf.Ld|bpf.Imm|bpf.W, uint32(linux.SECCOMP_RET_ALLOW)))
@@ -483,19 +542,19 @@ func evalVectorLive(t *testing.T, v goldenVector, vfsPol vfsMountAstPolicy, gofe
 		insns = append(insns, bpf.Stmt(bpf.Ret|bpf.K, uint32(linux.SECCOMP_RET_ALLOW)))
 		unopt, err := bpf.Compile(insns, false)
 		if err != nil {
-			return 0
+			return 0, nil
 		}
 		opt, errOpt := bpf.Compile(append([]bpf.Instruction(nil), insns...), true)
 		if errOpt != nil {
-			t.Fatalf("optimized compile failed after unopt succeeded: %v", errOpt)
+			return 0, fmt.Errorf("optimized compile failed after unopt succeeded: %w", errOpt)
 		}
 		in := bpf.Input(make([]byte, 64))
 		r1, err1 := bpf.Exec[bpf.LittleEndian](unopt, in)
 		r2, err2 := bpf.Exec[bpf.LittleEndian](opt, in)
 		if err1 != nil || err2 != nil || r1 != r2 {
-			t.Fatalf("optimizer divergence on %s: r1=%x(%v) r2=%x(%v)", v.ID, r1, err1, r2, err2)
+			return 0, fmt.Errorf("optimizer divergence on %s: r1=%x(%v) r2=%x(%v)", v.ID, r1, err1, r2, err2)
 		}
-		return 1
+		return 1, nil
 
 	case "bpf_scratch":
 		var p struct {
@@ -503,7 +562,7 @@ func evalVectorLive(t *testing.T, v goldenVector, vfsPol vfsMountAstPolicy, gofe
 			Slot uint32 `json:"slot"`
 		}
 		if err := json.Unmarshal(v.Params, &p); err != nil {
-			t.Fatalf("unmarshal %s: %v", v.ID, err)
+			return 0, fmt.Errorf("unmarshal %s: %w", v.ID, err)
 		}
 		var opCode uint16
 		if p.Op == "ldMem" {
@@ -518,13 +577,13 @@ func evalVectorLive(t *testing.T, v goldenVector, vfsPol vfsMountAstPolicy, gofe
 		}
 		compiled, err := bpf.Compile(insns, false)
 		if err != nil {
-			return 0
+			return 0, nil
 		}
 		ret, err := bpf.Exec[bpf.LittleEndian](compiled, bpf.Input(make([]byte, 64)))
 		if err != nil || ret != uint32(linux.SECCOMP_RET_ALLOW) {
-			return 0
+			return 0, nil
 		}
-		return 1
+		return 1, nil
 
 	case "vfs_epoch":
 		var p struct {
@@ -535,13 +594,13 @@ func evalVectorLive(t *testing.T, v goldenVector, vfsPol vfsMountAstPolicy, gofe
 			PartialUmount bool `json:"partial_umount"`
 		}
 		if err := json.Unmarshal(v.Params, &p); err != nil {
-			t.Fatalf("unmarshal %s: %v", v.ID, err)
+			return 0, fmt.Errorf("unmarshal %s: %w", v.ID, err)
 		}
 		allow, _ := evalVfsMountLifecycle(vfsPol, p.PartialUmount, p.LiveEpoch, p.ReqEpoch, p.FdIdx, p.FdTableLen)
 		if allow {
-			return 1
+			return 1, nil
 		}
-		return 0
+		return 0, nil
 
 	case "gofer_cuse":
 		var p struct {
@@ -551,13 +610,13 @@ func evalVectorLive(t *testing.T, v goldenVector, vfsPol vfsMountAstPolicy, gofe
 			Minor      uint32 `json:"minor"`
 		}
 		if err := json.Unmarshal(v.Params, &p); err != nil {
-			t.Fatalf("unmarshal %s: %v", v.ID, err)
+			return 0, fmt.Errorf("unmarshal %s: %w", v.ID, err)
 		}
 		allow, _ := evalGoferOpen(goferPol, p.FileType, p.Registered)
 		if allow {
-			return 1
+			return 1, nil
 		}
-		return 0
+		return 0, nil
 
 	case "action_prio":
 		var p struct {
@@ -566,7 +625,7 @@ func evalVectorLive(t *testing.T, v goldenVector, vfsPol vfsMountAstPolicy, gofe
 			CallNr  int32 `json:"call_nr"`
 		}
 		if err := json.Unmarshal(v.Params, &p); err != nil {
-			t.Fatalf("unmarshal %s: %v", v.ID, err)
+			return 0, fmt.Errorf("unmarshal %s: %w", v.ID, err)
 		}
 		prog := seccomp.Program{
 			RuleSets: []seccomp.RuleSet{
@@ -584,15 +643,17 @@ func evalVectorLive(t *testing.T, v goldenVector, vfsPol vfsMountAstPolicy, gofe
 				BadArchAction: seccomp.KillProcess,
 			},
 		}
-		act, _ := execSeccompProgram(t, prog, linux.SeccompData{Nr: p.CallNr, Arch: linux.AUDIT_ARCH_X86_64})
-		if act == linux.SECCOMP_RET_ALLOW {
-			return 1
+		act, _, err := execSeccompProgramErr(prog, linux.SeccompData{Nr: p.CallNr, Arch: linux.AUDIT_ARCH_X86_64})
+		if err != nil {
+			return 0, err
 		}
-		return 0
+		if act == linux.SECCOMP_RET_ALLOW {
+			return 1, nil
+		}
+		return 0, nil
 
 	default:
-		t.Fatalf("unknown suite %q for vector %s", v.Suite, v.ID)
-		return 0
+		return 0, fmt.Errorf("unknown suite %q for vector %s", v.Suite, v.ID)
 	}
 }
 
@@ -646,23 +707,30 @@ func TestLayer1_GoldenVectorsParity(t *testing.T) {
 
 	// Exercise concurrent BPF/Seccomp execution under `go test -race` as well!
 	rows := make([]parityRow, len(gf.Vectors))
+	errs := make([]error, len(gf.Vectors))
 	var wg sync.WaitGroup
 	for idx, vec := range gf.Vectors {
 		wg.Add(1)
 		go func(i int, v goldenVector) {
 			defer wg.Done()
-			goBit := evalVectorLive(t, v, vfsPol, goferPol)
+			goBit, evalErr := evalVectorLive(v, vfsPol, goferPol)
+			errs[i] = evalErr
 			rows[i] = parityRow{
 				ID:      v.ID,
 				BugID:   v.BugID,
 				Suite:   v.Suite,
 				LeanBit: v.LeanBit,
 				GoBit:   goBit,
-				Agreed:  goBit == v.LeanBit,
+				Agreed:  evalErr == nil && goBit == v.LeanBit,
 			}
 		}(idx, vec)
 	}
 	wg.Wait()
+	for i, evalErr := range errs {
+		if evalErr != nil {
+			t.Fatalf("SETUP_ERROR: vector %s failed: %v", gf.Vectors[i].ID, evalErr)
+		}
+	}
 
 	xs := make([]int, len(rows))
 	ys := make([]int, len(rows))
@@ -737,6 +805,7 @@ func TestWitnessB1_Split64Truncation(t *testing.T) {
 }
 
 func TestWitnessB2_MissingNrLoad(t *testing.T) {
+	var violations []string
 	prog := seccomp.Program{
 		RuleSets: []seccomp.RuleSet{
 			{
@@ -750,12 +819,12 @@ func TestWitnessB2_MissingNrLoad(t *testing.T) {
 		},
 		Options: seccomp.ProgramOptions{DefaultAction: seccomp.KillProcess, BadArchAction: seccomp.KillProcess},
 	}
-	// If seccompDataOffsetNR load is dropped after arch check, A still holds AUDIT_ARCH_X86_64 so syscall 0 (read) fails to match!
+	// Clause 1: If seccompDataOffsetNR load is dropped after arch check, A still holds AUDIT_ARCH_X86_64 so syscall 0 (read) fails to match!
 	actRead, _ := execSeccompProgram(t, prog, linux.SeccompData{Nr: 0, Arch: linux.AUDIT_ARCH_X86_64})
 	if actRead != linux.SECCOMP_RET_ALLOW {
-		t.Fatalf("WITNESS_GVISOR_STALE_NR_BYPASS: missing seccomp_data.nr load left stale AUDIT_ARCH in reg A (read got %v)", actRead)
+		violations = append(violations, fmt.Sprintf("missing seccomp_data.nr load left stale AUDIT_ARCH in reg A (read got %v)", actRead))
 	}
-	// Also test attacker policy containing arch-valued rule matching stale A when execve (59) is called:
+	// Clause 2: Policy containing arch-valued rule must NOT match stale A when execve (59) is called!
 	prog2 := seccomp.Program{
 		RuleSets: []seccomp.RuleSet{
 			{
@@ -767,7 +836,10 @@ func TestWitnessB2_MissingNrLoad(t *testing.T) {
 	}
 	actExecve, _ := execSeccompProgram(t, prog2, linux.SeccompData{Nr: 59, Arch: linux.AUDIT_ARCH_X86_64})
 	if actExecve == linux.SECCOMP_RET_ALLOW {
-		t.Fatalf("WITNESS_GVISOR_STALE_NR_BYPASS: execve(59) matched stale AUDIT_ARCH in reg A")
+		violations = append(violations, "execve(59) matched stale AUDIT_ARCH in reg A")
+	}
+	if len(violations) > 0 {
+		t.Fatalf("WITNESS_GVISOR_STALE_NR_BYPASS (%d/2 clauses violated): %v", len(violations), violations)
 	}
 }
 
@@ -856,9 +928,14 @@ func TestWitnessB6_CVE2026_95702_StaleEpochUAF(t *testing.T) {
 	root := repoRootDir(t)
 	gvisorRoot := filepath.Join(root, "third_party", "gvisor")
 	vfsPol := inspectVfsMountAst(t, gvisorRoot)
-	allow, doubleFree := evalVfsMountLifecycle(vfsPol, true, 1, 1, 0, 16)
-	if doubleFree || !allow {
-		t.Fatalf("WITNESS_GVISOR_STALE_EPOCH_UAF: CVE-2026-95702 mountpoint double-DecRef detected (doubleFree=%v, ast=%+v)", doubleFree, vfsPol)
+	allow, refcountUnsafe := evalVfsMountLifecycle(vfsPol, true, 1, 1, 0, 16)
+	if refcountUnsafe || !allow || vfsPol.umountDecrefsKeyBeforeBranch || !vfsPol.umountPartialDecrefsParent || !vfsPol.forgetDeadDecrefsKeyDentry {
+		t.Fatalf("WITNESS_GVISOR_STALE_EPOCH_UAF: CVE-2026-95702 mountpoint refcount invariant violated (refcountUnsafe=%v, ast=%+v)", refcountUnsafe, vfsPol)
+	}
+	// Negative control: stale generation epoch must be rejected even on patched VFS refcounts.
+	staleAllow, staleRefUnsafe := evalVfsMountLifecycle(vfsPol, true, 2, 1, 0, 16)
+	if staleAllow || staleRefUnsafe {
+		t.Fatalf("POSITIVE_CONTROL_FAILED: stale generation epoch was not rejected cleanly (allow=%v, refcountUnsafe=%v)", staleAllow, staleRefUnsafe)
 	}
 }
 

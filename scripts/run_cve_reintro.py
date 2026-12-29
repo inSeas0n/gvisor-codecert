@@ -129,7 +129,7 @@ def verify_lean_surrogate_compiled(repo_root: pathlib.Path, case: dict) -> tuple
 
 
 def run_live_parity(repo_root: pathlib.Path, timeout: int = 600) -> dict:
-    with tempfile.TemporaryDirectory(prefix="w92c_gvisor_parity_") as td:
+    with tempfile.TemporaryDirectory(prefix="gvisor_codecert_parity_") as td:
         tmp_root = pathlib.Path(td)
         copy_sandbox(repo_root, tmp_root)
         out_path = tmp_root / "go_parity_out.json"
@@ -183,7 +183,7 @@ def run_single_cve_reintro(repo_root: pathlib.Path, case: dict, timeout: int = 6
 
     lean_ok, lean_detail = verify_lean_surrogate_compiled(repo_root, case)
 
-    with tempfile.TemporaryDirectory(prefix=f"w92c_gvisor_cve_{case_id}_") as td:
+    with tempfile.TemporaryDirectory(prefix=f"gvisor_codecert_cve_{case_id}_") as td:
         tmp_root = pathlib.Path(td)
         copy_sandbox(repo_root, tmp_root)
 

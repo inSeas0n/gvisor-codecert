@@ -22,7 +22,7 @@
       "patch_sha256_ok": true,
       "lean_surrogate_ok": true,
       "lean_surrogate_detail": "compiled_olean_and_verify_axioms_pinned",
-      "mutated_log_tail": "=== RUN   TestWitnessB1_Split64Truncation\n    gvisor_parity_test.go:735: WITNESS_GVISOR_SPLIT64_BYPASS: 64-bit arg 0x100000000 bypassed LessThan(10) rule\n--- FAIL: TestWitnessB1_Split64Truncation (0.00s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t0.598s\nFAIL\n"
+      "mutated_log_tail": "=== RUN   TestWitnessB1_Split64Truncation\n    gvisor_parity_test.go:803: WITNESS_GVISOR_SPLIT64_BYPASS: 64-bit arg 0x100000000 bypassed LessThan(10) rule\n--- FAIL: TestWitnessB1_Split64Truncation (0.00s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t0.571s\nFAIL\n"
     },
     {
       "case_id": "B2",
@@ -37,7 +37,7 @@
       "patch_sha256_ok": true,
       "lean_surrogate_ok": true,
       "lean_surrogate_detail": "compiled_olean_and_verify_axioms_pinned",
-      "mutated_log_tail": "=== RUN   TestWitnessB2_MissingNrLoad\n    gvisor_parity_test.go:756: WITNESS_GVISOR_STALE_NR_BYPASS: missing seccomp_data.nr load left stale AUDIT_ARCH in reg A (read got kill process)\n--- FAIL: TestWitnessB2_MissingNrLoad (0.00s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t0.623s\nFAIL\n"
+      "mutated_log_tail": "=== RUN   TestWitnessB2_MissingNrLoad\n    gvisor_parity_test.go:842: WITNESS_GVISOR_STALE_NR_BYPASS (2/2 clauses violated): [missing seccomp_data.nr load left stale AUDIT_ARCH in reg A (read got kill process) execve(59) matched stale AUDIT_ARCH in reg A]\n--- FAIL: TestWitnessB2_MissingNrLoad (0.00s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t0.557s\nFAIL\n"
     },
     {
       "case_id": "B3",
@@ -52,7 +52,7 @@
       "patch_sha256_ok": true,
       "lean_surrogate_ok": true,
       "lean_surrogate_detail": "compiled_olean_and_verify_axioms_pinned",
-      "mutated_log_tail": "=== RUN   TestWitnessB3_ArchConfusionFailOpen\n    gvisor_parity_test.go:791: WITNESS_GVISOR_ARCH_FAILOPEN: foreign AUDIT_ARCH 0x40000003 returned allow instead of KILL_PROCESS\n--- FAIL: TestWitnessB3_ArchConfusionFailOpen (0.00s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t0.929s\nFAIL\n"
+      "mutated_log_tail": "=== RUN   TestWitnessB3_ArchConfusionFailOpen\n    gvisor_parity_test.go:863: WITNESS_GVISOR_ARCH_FAILOPEN: foreign AUDIT_ARCH 0x40000003 returned allow instead of KILL_PROCESS\n--- FAIL: TestWitnessB3_ArchConfusionFailOpen (0.00s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t0.635s\nFAIL\n"
     },
     {
       "case_id": "B4",
@@ -67,7 +67,7 @@
       "patch_sha256_ok": true,
       "lean_surrogate_ok": true,
       "lean_surrogate_detail": "compiled_olean_and_verify_axioms_pinned",
-      "mutated_log_tail": "=== RUN   TestWitnessB4_BpfBackEdgeCycle\n    gvisor_parity_test.go:816: WITNESS_GVISOR_BPF_CYCLE (2/2 clauses violated): [bpf.Compile accepted OOB Ja offset k=10 ProgramBuilder accepted backward label jump]\n--- FAIL: TestWitnessB4_BpfBackEdgeCycle (0.00s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t1.039s\nFAIL\n"
+      "mutated_log_tail": "=== RUN   TestWitnessB4_BpfBackEdgeCycle\n    gvisor_parity_test.go:888: WITNESS_GVISOR_BPF_CYCLE (2/2 clauses violated): [bpf.Compile accepted OOB Ja offset k=10 ProgramBuilder accepted backward label jump]\n--- FAIL: TestWitnessB4_BpfBackEdgeCycle (0.00s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t0.506s\nFAIL\n"
     },
     {
       "case_id": "B5",
@@ -82,7 +82,7 @@
       "patch_sha256_ok": true,
       "lean_surrogate_ok": true,
       "lean_surrogate_detail": "compiled_olean_and_verify_axioms_pinned",
-      "mutated_log_tail": "=== RUN   TestWitnessB5_BpfScratchOOB\n    gvisor_parity_test.go:851: WITNESS_GVISOR_SCRATCH_OOB (2/2 clauses violated): [LdMem16 accepted by Compile (exec_panic=true) StMem19 accepted by Compile (exec_panic=true)]\n--- FAIL: TestWitnessB5_BpfScratchOOB (0.00s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t0.890s\nFAIL\n"
+      "mutated_log_tail": "=== RUN   TestWitnessB5_BpfScratchOOB\n    gvisor_parity_test.go:923: WITNESS_GVISOR_SCRATCH_OOB (2/2 clauses violated): [LdMem16 accepted by Compile (exec_panic=true) StMem19 accepted by Compile (exec_panic=true)]\n--- FAIL: TestWitnessB5_BpfScratchOOB (0.00s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t0.517s\nFAIL\n"
     },
     {
       "case_id": "B6",
@@ -97,7 +97,7 @@
       "patch_sha256_ok": true,
       "lean_surrogate_ok": true,
       "lean_surrogate_detail": "compiled_olean_and_verify_axioms_pinned",
-      "mutated_log_tail": "=== RUN   TestWitnessB6_CVE2026_95702_StaleEpochUAF\n    gvisor_parity_test.go:861: WITNESS_GVISOR_STALE_EPOCH_UAF: CVE-2026-95702 mountpoint double-DecRef detected (doubleFree=true, ast={umountDecrefsKeyBeforeBranch:true umountPartialDecrefsParent:false forgetDeadDecrefsKeyDentry:false})\n--- FAIL: TestWitnessB6_CVE2026_95702_StaleEpochUAF (0.04s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t0.853s\nFAIL\n"
+      "mutated_log_tail": "=== RUN   TestWitnessB6_CVE2026_95702_StaleEpochUAF\n    gvisor_parity_test.go:933: WITNESS_GVISOR_STALE_EPOCH_UAF: CVE-2026-95702 mountpoint refcount invariant violated (refcountUnsafe=true, ast={umountDecrefsKeyBeforeBranch:true umountPartialDecrefsParent:false forgetDeadDecrefsKeyDentry:false})\n--- FAIL: TestWitnessB6_CVE2026_95702_StaleEpochUAF (0.04s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t0.718s\nFAIL\n"
     },
     {
       "case_id": "B7",
@@ -112,7 +112,7 @@
       "patch_sha256_ok": true,
       "lean_surrogate_ok": true,
       "lean_surrogate_detail": "compiled_olean_and_verify_axioms_pinned",
-      "mutated_log_tail": "=== RUN   TestWitnessB7_CVE2026_96812_CuseCharDevEscape\n    gvisor_parity_test.go:872: WITNESS_GVISOR_CUSE_ESCAPE: emulated /dev/null failed safe dispatch (allow=false, passthrough=true)\n--- FAIL: TestWitnessB7_CVE2026_96812_CuseCharDevEscape (0.06s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t0.976s\nFAIL\n"
+      "mutated_log_tail": "=== RUN   TestWitnessB7_CVE2026_96812_CuseCharDevEscape\n    gvisor_parity_test.go:954: WITNESS_GVISOR_CUSE_ESCAPE: CVE-2026-96812 S_IFCHR /dev/cuse fell through to host passthrough (ast={hasCharDevCase:false charDevEmulatedOnly:false charDevEmulatedSetsTrue:false charDevReturnsOpenDevice:false hasBlockDevRejectEnx:true})\n--- FAIL: TestWitnessB7_CVE2026_96812_CuseCharDevEscape (0.02s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t0.465s\nFAIL\n"
     },
     {
       "case_id": "B8",
@@ -127,7 +127,7 @@
       "patch_sha256_ok": true,
       "lean_surrogate_ok": true,
       "lean_surrogate_detail": "compiled_olean_and_verify_axioms_pinned",
-      "mutated_log_tail": "=== RUN   TestWitnessB8_ActionLatticeAllowOverride\n    gvisor_parity_test.go:903: WITNESS_GVISOR_ALLOW_OVERRIDE: trailing Allow rule overrode earlier KillProcess on execve(59): got allow\n--- FAIL: TestWitnessB8_ActionLatticeAllowOverride (0.00s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t1.198s\nFAIL\n"
+      "mutated_log_tail": "=== RUN   TestWitnessB8_ActionLatticeAllowOverride\n    gvisor_parity_test.go:980: WITNESS_GVISOR_ALLOW_OVERRIDE: trailing Allow rule overrode earlier KillProcess on execve(59): got allow\n--- FAIL: TestWitnessB8_ActionLatticeAllowOverride (0.00s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t0.542s\nFAIL\n"
     }
   ]
 }

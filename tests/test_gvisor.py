@@ -26,7 +26,7 @@ from scripts.export_artifacts import (
     extract_challenge_theorems,
     lf_sha256,
 )
-from scripts.trust_audit import audit_boundary, run_self_test
+from scripts.trust_audit import audit_boundary, run_self_test, scan_lean_forbidden, scan_python_forbidden
 
 ALLOWED_PUBLIC_CODECERT_SLUGS = {
     "gvisor-codecert",
@@ -191,6 +191,19 @@ def test_trust_audit_self_test_and_dual_tcb_budget() -> None:
     st = run_self_test()
     assert st["ok"] is True, f"trust_audit self-test failed: {st}"
     assert st["checks"]["anti_goodhart_vendor_excluded"] is True
+    assert scan_lean_forbidden("def \u00absorryAx\u00bb := 1\n")
+    for sample in (
+        'import builtins\ng = getattr\ng(builtins, "eval")("1")\n',
+        'import builtins\nvars(builtins)["eval"]("1")\n',
+        '__builtins__["exec"]("pass")\n',
+        'import builtins\nbuiltins.__dict__.get("eval")("1")\n',
+        'import pickle\npickle.load(None)\n',
+        'from pickle import Unpickler\nUnpickler(None)\n',
+        'import _ctypes\n',
+        'import subprocess\nopts = {"shell": True}\nsubprocess.run("ls", **opts)\n',
+        'import subprocess\ndef run(opts):\n    subprocess.run("ls", **opts)\n',
+    ):
+        assert scan_python_forbidden(sample), f"missed Python AST evasion: {sample!r}"
 
     rep = audit_boundary(REPO_ROOT, tier1_max_pct=5.0)
     assert rep["ok"] is True, f"boundary audit failed: {rep['violations']}"

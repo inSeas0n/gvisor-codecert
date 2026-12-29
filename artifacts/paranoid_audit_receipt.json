@@ -20,7 +20,7 @@
   ],
   "include_staging": false,
   "online": false,
-  "duration_ms": 63546,
+  "duration_ms": 14627,
   "total_repos": 1,
   "failed_repos": 0,
   "repos": [
@@ -35,10 +35,10 @@
       "sha256_written": true,
       "ux_checked": true,
       "ux_clean": true,
-      "readme_bytes": 7637,
+      "readme_bytes": 7613,
       "readme_badges": 6,
-      "readme_max_para_words": 73,
-      "llms_txt_bytes": 2385,
+      "readme_max_para_words": 71,
+      "llms_txt_bytes": 2461,
       "lean_lexical_clean": true,
       "lean_total_files": 47,
       "lean_pos_files": 39,
@@ -83,7 +83,7 @@
         "trust_critical_count": 0,
         "cli_driver_only_count": 0,
         "readonly_verified": true,
-        "duration_ms": 17368
+        "duration_ms": 3590
       },
       "kernel6_trusted_closure": {
         "status": "PASS_TRUSTED_CLOSURE",

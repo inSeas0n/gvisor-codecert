@@ -3,7 +3,7 @@
   "ok": true,
   "passed": true,
   "verdict": "PASS_ALL_BUGS_CAUGHT",
-  "repo_root": "gvisor-codecert",
+  "repo_root": ".",
   "total_cases": 8,
   "passed_cases": 8,
   "failed_cases": 0,
@@ -16,13 +16,14 @@
       "passed": true,
       "verdict": "PASS_BUG_CAUGHT",
       "exit_code": 1,
+      "duration_sec": 6.391,
       "matched_tokens": [
         "WITNESS_GVISOR_SPLIT64_BYPASS",
         "WITNESS_GVISOR_SPLIT64_BYPASS"
       ],
       "missing_tokens": [],
       "detail": "bug rejected with rc=1 and matched witness token(s): ['WITNESS_GVISOR_SPLIT64_BYPASS', 'WITNESS_GVISOR_SPLIT64_BYPASS']",
-      "stdout_tail": "=== RUN   TestWitnessB1_Split64Truncation\n    gvisor_parity_test.go:735: WITNESS_GVISOR_SPLIT64_BYPASS: 64-bit arg 0x100000000 bypassed LessThan(10) rule\n--- FAIL: TestWitnessB1_Split64Truncation (0.00s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t0.718s\nFAIL",
+      "stdout_tail": "=== RUN   TestWitnessB1_Split64Truncation\n    gvisor_parity_test.go:803: WITNESS_GVISOR_SPLIT64_BYPASS: 64-bit arg 0x100000000 bypassed LessThan(10) rule\n--- FAIL: TestWitnessB1_Split64Truncation (0.00s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t0.489s\nFAIL",
       "stderr_tail": ""
     },
     {
@@ -32,13 +33,14 @@
       "passed": true,
       "verdict": "PASS_BUG_CAUGHT",
       "exit_code": 1,
+      "duration_sec": 6.699,
       "matched_tokens": [
         "WITNESS_GVISOR_STALE_NR_BYPASS",
         "WITNESS_GVISOR_STALE_NR_BYPASS"
       ],
       "missing_tokens": [],
       "detail": "bug rejected with rc=1 and matched witness token(s): ['WITNESS_GVISOR_STALE_NR_BYPASS', 'WITNESS_GVISOR_STALE_NR_BYPASS']",
-      "stdout_tail": "=== RUN   TestWitnessB2_MissingNrLoad\n    gvisor_parity_test.go:756: WITNESS_GVISOR_STALE_NR_BYPASS: missing seccomp_data.nr load left stale AUDIT_ARCH in reg A (read got kill process)\n--- FAIL: TestWitnessB2_MissingNrLoad (0.00s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t2.151s\nFAIL",
+      "stdout_tail": "=== RUN   TestWitnessB2_MissingNrLoad\n    gvisor_parity_test.go:842: WITNESS_GVISOR_STALE_NR_BYPASS (2/2 clauses violated): [missing seccomp_data.nr load left stale AUDIT_ARCH in reg A (read got kill process) execve(59) matched stale AUDIT_ARCH in reg A]\n--- FAIL: TestWitnessB2_MissingNrLoad (0.00s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t0.553s\nFAIL",
       "stderr_tail": ""
     },
     {
@@ -48,13 +50,14 @@
       "passed": true,
       "verdict": "PASS_BUG_CAUGHT",
       "exit_code": 1,
+      "duration_sec": 4.737,
       "matched_tokens": [
         "WITNESS_GVISOR_ARCH_FAILOPEN",
         "WITNESS_GVISOR_ARCH_FAILOPEN"
       ],
       "missing_tokens": [],
       "detail": "bug rejected with rc=1 and matched witness token(s): ['WITNESS_GVISOR_ARCH_FAILOPEN', 'WITNESS_GVISOR_ARCH_FAILOPEN']",
-      "stdout_tail": "=== RUN   TestWitnessB3_ArchConfusionFailOpen\n    gvisor_parity_test.go:791: WITNESS_GVISOR_ARCH_FAILOPEN: foreign AUDIT_ARCH 0x40000003 returned allow instead of KILL_PROCESS\n--- FAIL: TestWitnessB3_ArchConfusionFailOpen (0.00s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t1.218s\nFAIL",
+      "stdout_tail": "=== RUN   TestWitnessB3_ArchConfusionFailOpen\n    gvisor_parity_test.go:863: WITNESS_GVISOR_ARCH_FAILOPEN: foreign AUDIT_ARCH 0x40000003 returned allow instead of KILL_PROCESS\n--- FAIL: TestWitnessB3_ArchConfusionFailOpen (0.00s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t0.517s\nFAIL",
       "stderr_tail": ""
     },
     {
@@ -64,13 +67,14 @@
       "passed": true,
       "verdict": "PASS_BUG_CAUGHT",
       "exit_code": 1,
+      "duration_sec": 5.375,
       "matched_tokens": [
         "WITNESS_GVISOR_BPF_CYCLE",
         "WITNESS_GVISOR_BPF_CYCLE"
       ],
       "missing_tokens": [],
       "detail": "bug rejected with rc=1 and matched witness token(s): ['WITNESS_GVISOR_BPF_CYCLE', 'WITNESS_GVISOR_BPF_CYCLE']",
-      "stdout_tail": "=== RUN   TestWitnessB4_BpfBackEdgeCycle\n    gvisor_parity_test.go:816: WITNESS_GVISOR_BPF_CYCLE (2/2 clauses violated): [bpf.Compile accepted OOB Ja offset k=10 ProgramBuilder accepted backward label jump]\n--- FAIL: TestWitnessB4_BpfBackEdgeCycle (0.00s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t0.920s\nFAIL",
+      "stdout_tail": "=== RUN   TestWitnessB4_BpfBackEdgeCycle\n    gvisor_parity_test.go:888: WITNESS_GVISOR_BPF_CYCLE (2/2 clauses violated): [bpf.Compile accepted OOB Ja offset k=10 ProgramBuilder accepted backward label jump]\n--- FAIL: TestWitnessB4_BpfBackEdgeCycle (0.00s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t0.418s\nFAIL",
       "stderr_tail": ""
     },
     {
@@ -80,13 +84,14 @@
       "passed": true,
       "verdict": "PASS_BUG_CAUGHT",
       "exit_code": 1,
+      "duration_sec": 4.974,
       "matched_tokens": [
         "WITNESS_GVISOR_SCRATCH_OOB",
         "WITNESS_GVISOR_SCRATCH_OOB"
       ],
       "missing_tokens": [],
       "detail": "bug rejected with rc=1 and matched witness token(s): ['WITNESS_GVISOR_SCRATCH_OOB', 'WITNESS_GVISOR_SCRATCH_OOB']",
-      "stdout_tail": "=== RUN   TestWitnessB5_BpfScratchOOB\n    gvisor_parity_test.go:851: WITNESS_GVISOR_SCRATCH_OOB (2/2 clauses violated): [LdMem16 accepted by Compile (exec_panic=true) StMem19 accepted by Compile (exec_panic=true)]\n--- FAIL: TestWitnessB5_BpfScratchOOB (0.00s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t1.205s\nFAIL",
+      "stdout_tail": "=== RUN   TestWitnessB5_BpfScratchOOB\n    gvisor_parity_test.go:923: WITNESS_GVISOR_SCRATCH_OOB (2/2 clauses violated): [LdMem16 accepted by Compile (exec_panic=true) StMem19 accepted by Compile (exec_panic=true)]\n--- FAIL: TestWitnessB5_BpfScratchOOB (0.00s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t0.501s\nFAIL",
       "stderr_tail": ""
     },
     {
@@ -96,13 +101,14 @@
       "passed": true,
       "verdict": "PASS_BUG_CAUGHT",
       "exit_code": 1,
+      "duration_sec": 4.909,
       "matched_tokens": [
         "WITNESS_GVISOR_STALE_EPOCH_UAF",
         "WITNESS_GVISOR_STALE_EPOCH_UAF"
       ],
       "missing_tokens": [],
       "detail": "bug rejected with rc=1 and matched witness token(s): ['WITNESS_GVISOR_STALE_EPOCH_UAF', 'WITNESS_GVISOR_STALE_EPOCH_UAF']",
-      "stdout_tail": "WitnessB6_CVE2026_95702_StaleEpochUAF\n    gvisor_parity_test.go:861: WITNESS_GVISOR_STALE_EPOCH_UAF: CVE-2026-95702 mountpoint double-DecRef detected (doubleFree=true, ast={umountDecrefsKeyBeforeBranch:true umountPartialDecrefsParent:false forgetDeadDecrefsKeyDentry:false})\n--- FAIL: TestWitnessB6_CVE2026_95702_StaleEpochUAF (0.08s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t1.622s\nFAIL",
+      "stdout_tail": "_CVE2026_95702_StaleEpochUAF\n    gvisor_parity_test.go:933: WITNESS_GVISOR_STALE_EPOCH_UAF: CVE-2026-95702 mountpoint refcount invariant violated (refcountUnsafe=true, ast={umountDecrefsKeyBeforeBranch:true umountPartialDecrefsParent:false forgetDeadDecrefsKeyDentry:false})\n--- FAIL: TestWitnessB6_CVE2026_95702_StaleEpochUAF (0.03s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t0.653s\nFAIL",
       "stderr_tail": ""
     },
     {
@@ -112,13 +118,14 @@
       "passed": true,
       "verdict": "PASS_BUG_CAUGHT",
       "exit_code": 1,
+      "duration_sec": 5.534,
       "matched_tokens": [
         "WITNESS_GVISOR_CUSE_ESCAPE",
         "WITNESS_GVISOR_CUSE_ESCAPE"
       ],
       "missing_tokens": [],
       "detail": "bug rejected with rc=1 and matched witness token(s): ['WITNESS_GVISOR_CUSE_ESCAPE', 'WITNESS_GVISOR_CUSE_ESCAPE']",
-      "stdout_tail": "=== RUN   TestWitnessB7_CVE2026_96812_CuseCharDevEscape\n    gvisor_parity_test.go:877: WITNESS_GVISOR_CUSE_ESCAPE: CVE-2026-96812 S_IFCHR /dev/cuse fell through to host passthrough (ast={hasCharDevCase:false charDevEmulatedOnly:false hasBlockDevRejectEnx:true})\n--- FAIL: TestWitnessB7_CVE2026_96812_CuseCharDevEscape (0.02s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t0.763s\nFAIL",
+      "stdout_tail": "ape\n    gvisor_parity_test.go:954: WITNESS_GVISOR_CUSE_ESCAPE: CVE-2026-96812 S_IFCHR /dev/cuse fell through to host passthrough (ast={hasCharDevCase:false charDevEmulatedOnly:false charDevEmulatedSetsTrue:false charDevReturnsOpenDevice:false hasBlockDevRejectEnx:true})\n--- FAIL: TestWitnessB7_CVE2026_96812_CuseCharDevEscape (0.01s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t0.431s\nFAIL",
       "stderr_tail": ""
     },
     {
@@ -128,16 +135,18 @@
       "passed": true,
       "verdict": "PASS_BUG_CAUGHT",
       "exit_code": 1,
+      "duration_sec": 4.881,
       "matched_tokens": [
         "WITNESS_GVISOR_ALLOW_OVERRIDE",
         "WITNESS_GVISOR_ALLOW_OVERRIDE"
       ],
       "missing_tokens": [],
       "detail": "bug rejected with rc=1 and matched witness token(s): ['WITNESS_GVISOR_ALLOW_OVERRIDE', 'WITNESS_GVISOR_ALLOW_OVERRIDE']",
-      "stdout_tail": "=== RUN   TestWitnessB8_ActionLatticeAllowOverride\n    gvisor_parity_test.go:903: WITNESS_GVISOR_ALLOW_OVERRIDE: trailing Allow rule overrode earlier KillProcess on execve(59): got allow\n--- FAIL: TestWitnessB8_ActionLatticeAllowOverride (0.00s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t2.367s\nFAIL",
+      "stdout_tail": "=== RUN   TestWitnessB8_ActionLatticeAllowOverride\n    gvisor_parity_test.go:980: WITNESS_GVISOR_ALLOW_OVERRIDE: trailing Allow rule overrode earlier KillProcess on execve(59): got allow\n--- FAIL: TestWitnessB8_ActionLatticeAllowOverride (0.00s)\nFAIL\nFAIL\tgithub.com/inSeas0n/gvisor-codecert/go/live\t0.409s\nFAIL",
       "stderr_tail": ""
     }
   ],
+  "generated_utc": "2026-12-29T17:08:29Z",
   "gpu_vram_mib": 0,
   "read_only": true,
   "receipt_written": false,

@@ -22,8 +22,8 @@ abstract: >-
   21 [propext], 0 Classical.choice, 0 Quot.sound), 46 Palomar 5-kernel axiom-pinned
   headlines, 8/8 failing negative controls, 160/160 live Go 1.27.4 -race parity vectors
   (Pearson r = 1.0), 8/8 isolated TempDir CVE/mutant reintroduction catches, vendored
-  ConstellationCore v2.10.0 (5 pillars), and 1.4258% project-owned Tier-1 Dual-TCB
-  (81 / 5,681 LOC, vendor excluded).
+  ConstellationCore v2.10.0 (5 pillars), and 1.3771% project-owned Tier-1 Dual-TCB
+  (81 / 5,882 LOC, vendor excluded).
 keywords:
   - formal-verification
   - lean4

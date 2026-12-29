@@ -184,7 +184,7 @@ def run_witness(
         extra_env["GVISOR_PARITY_REPORT"] = str(po)
 
     env = build_env(extra_env)
-    with tempfile.TemporaryDirectory(prefix="w92c_gvisor_ov_") as td:
+    with tempfile.TemporaryDirectory(prefix="gvisor_codecert_ov_") as td:
         ov_path = build_gvisor_overlay(gvisor_root, pathlib.Path(td))
         cmd = [
             "go",
