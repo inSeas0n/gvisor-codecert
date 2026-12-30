@@ -4,6 +4,14 @@ type: software
 title: "GvisorCodeCert: Pure-Init Lean 4.37.0 Real-Code Formal Verification of gVisor release-20261229.0"
 version: "1.0.0"
 date-released: "2026-12-29"
+doi: "10.5281/zenodo.25783361"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25783361"
+    description: "Zenodo archival DOI for v1.0.0"
+  - type: doi
+    value: "10.5281/zenodo.25783360"
+    description: "Zenodo concept DOI representing all versions (latest release)"
 license: MIT
 repository-code: "https://github.com/inSeas0n/gvisor-codecert"
 url: "https://jordanendres.com"
